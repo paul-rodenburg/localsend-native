@@ -2,7 +2,7 @@
 
 ## 1.0
 
-- Works with the LocalSend apps on your other devices.
+- Works with the LocalSend apps on your other devices. (Turn on compatibility mode for this)
 - Send files, folders, links and text to one or more devices nearby. Files for a favorite that is away follow when it is back.
 - Exchange files with any browser through a link or QR code.
 - Continue a transfer after the connection was lost, pair two computers with a QR code and share the clipboard between them. This needs LocalSend Native on both sides.
