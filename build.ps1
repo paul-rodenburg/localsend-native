@@ -4,7 +4,7 @@
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$Version,
-    # Building for ARM64 needs clang, for example from LLVM.
+    # ARM64 comes first, since it needs clang and the C++ build tools for ARM64, which not every PC has.
     [ValidateSet('x64', 'ARM64')]
     [string[]]$Platform = @('x64', 'ARM64'),
     [switch]$SkipInstaller
@@ -55,7 +55,7 @@ try {
     [IO.File]::WriteAllText($Notes, $NotesText, [Text.UTF8Encoding]::new($false))
     $Packages = [ordered]@{}
 
-    foreach ($Architecture in $Platform | Sort-Object -Unique -Descending) {
+    foreach ($Architecture in $Platform | Sort-Object -Unique) {
         & (Join-Path $Root 'support\scripts\publish_windows_app.ps1') -Platform $Architecture -Version $Version
         if ($LASTEXITCODE -ne 0) { throw "Publishing for $Architecture failed." }
         $Name = $Architecture.ToLowerInvariant()

@@ -21,7 +21,7 @@
     <InternalsVisibleTo Include="LocalSend.Tests" />
   </ItemGroup>
   <!-- The cryptography for ARM64 is assembled with clang. An installed LLVM or the one of Visual Studio does not have to be in the PATH. -->
-  <Target Name="FindClang" Condition="'$(Platform)' == 'ARM64'">
+  <Target Name="CheckArm64Tools" Condition="'$(Platform)' == 'ARM64'">
     <ItemGroup>
       <Clang Include="$(ProgramW6432)\LLVM\bin\clang.exe" Condition="Exists('$(ProgramW6432)\LLVM\bin\clang.exe')" />
       <Clang Include="$(ProgramW6432)\Microsoft Visual Studio\*\*\VC\Tools\Llvm\bin\clang.exe" />
@@ -36,9 +36,17 @@
       <Output TaskParameter="ExitCode" PropertyName="ClangMissing" />
     </Exec>
     <Error Condition="'$(ClangMissing)' != '0'" Text="Building for ARM64 needs clang. Install LLVM (winget install LLVM.LLVM) or the Clang component of Visual Studio." />
+    <!-- Visual Studio also creates the folder without these libraries, and then only the linker fails. -->
+    <PropertyGroup>
+      <VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</VsWhere>
+    </PropertyGroup>
+    <Exec Condition="Exists('$(VsWhere)')" Command="&quot;$(VsWhere)&quot; -products * -prerelease -find VC\Tools\MSVC\*\lib\arm64\libcmt.lib" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="Arm64Libraries" />
+    </Exec>
+    <Error Condition="Exists('$(VsWhere)') And '$(Arm64Libraries)' == ''" Text="Building for ARM64 needs the C++ build tools for ARM64. Add the component Microsoft.VisualStudio.Component.VC.Tools.ARM64 in the Visual Studio Installer." />
   </Target>
   <!-- Cargo decides itself whether anything has to be rebuilt. The C runtime is linked statically, since not every PC has it. -->
-  <Target Name="BuildNativeLibrary" BeforeTargets="AssignTargetPaths" DependsOnTargets="FindClang">
+  <Target Name="BuildNativeLibrary" BeforeTargets="AssignTargetPaths" DependsOnTargets="CheckArm64Tools">
     <Exec Command="$(SetPath)cargo build --locked -p localsend-bridge --profile $(CargoProfile) --target $(CargoTarget) --config &quot;target.$(CargoTarget).rustflags=['-C','target-feature=+crt-static']&quot;" WorkingDirectory="$(RepoRoot)" />
     <ItemGroup>
       <None Include="$(NativeLibrary)" Link="localsend_bridge.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

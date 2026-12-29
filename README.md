@@ -134,7 +134,7 @@ dotnet test windows/LocalSend.Tests -p:Platform=x64
 dotnet run --project windows/LocalSend -p:Platform=x64
 ```
 
-The build compiles and copies `localsend_bridge.dll`. For ARM64 use `Platform=ARM64`. That needs clang, for example from `winget install LLVM.LLVM`, and on an x64 PC also `rustup target add aarch64-pc-windows-msvc`. For a Velopack release run `.\build.ps1`. The script puts the installers, portable ZIPs and update feeds for x64 and ARM64 in `releases\<version>`. Upload all of these files to the GitHub release. Use `-Platform x64` to build only one. The version in `windows/Directory.Build.props` follows the first heading of `versions.md`, padded to three components. The signed Inno workflow additionally registers the Windows share target.
+The build compiles and copies `localsend_bridge.dll`. For ARM64 use `Platform=ARM64`. That needs clang, for example from `winget install LLVM.LLVM`, the C++ build tools for ARM64 from the Visual Studio Installer, and on an x64 PC also `rustup target add aarch64-pc-windows-msvc`. For a Velopack release run `.\build.ps1`. The script puts the installers, portable ZIPs and update feeds for x64 and ARM64 in `releases\<version>`. Upload all of these files to the GitHub release. Use `-Platform x64` to build only one. The version in `windows/Directory.Build.props` follows the first heading of `versions.md`, padded to three components. The signed Inno workflow additionally registers the Windows share target.
 
 The signed Windows workflows read `WINDOWS_SIGNING_ACCOUNT` and `WINDOWS_SIGNING_PROFILE` from the GitHub `packaging` environment. The share-target manifests use `CN=Paul Rodenburg`. Keep both manifests in sync with the certificate subject.
 
