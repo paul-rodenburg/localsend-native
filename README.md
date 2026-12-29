@@ -1,318 +1,157 @@
-# LocalSend
+# LocalSend Native
 
-[![CI status][ci-badge]][ci-workflow]
-[![Packaging status][packaging-badge]][packaging-link]
+LocalSend is a free, open-source app to share files and messages with nearby devices over your local network. It needs no internet connection, account or server.
 
-[ci-badge]: https://github.com/localsend/localsend/actions/workflows/ci.yml/badge.svg
-[ci-workflow]: https://github.com/localsend/localsend/actions/workflows/ci.yml
-[packaging-badge]: https://repology.org/badge/tiny-repos/localsend.svg
-[packaging-link]: https://repology.org/project/localsend/versions
+This repository has native desktop apps for LocalSend, a fork of [localsend/localsend](https://github.com/localsend/localsend):
 
-[Homepage][homepage] • [Discord][discord] • [GitHub][github] • [Codeberg][codeberg]
+- **macOS:** a SwiftUI app with Liquid Glass.
+- **Windows:** a WinUI 3 app, in development.
 
-[English (Default)](README.md) • [中文](/support/readme/README_ZH.md)
+Both speak the [LocalSend protocol](https://github.com/localsend/protocol), so they work with the LocalSend apps on your other devices.
 
-[homepage]: https://localsend.org
-[discord]: https://discord.gg/GSRWmQNP87
-[github]: https://github.com/localsend/localsend
-[codeberg]: https://codeberg.org/localsend/localsend
-
-LocalSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.
-
-- [About](#about)
-- [Sponsors](#sponsors)
-- [Screenshots](#screenshots)
 - [Download](#download)
-- [How It Works](#how-it-works)
-- [Dependency Hierarchy](#dependency-hierarchy)
-- [Getting Started](#getting-started)
-- [Command Line Interface](#command-line-interface)
-- [Contributing](#contributing)
-  - [Translation](#translation)
-  - [Bug Fixes and Improvements](#bug-fixes-and-improvements)
+- [Features](#features)
+- [Updates](#updates)
+- [Setup](#setup)
 - [Troubleshooting](#troubleshooting)
+- [How it works](#how-it-works)
 - [Building](#building)
-  - [Android](#android)
-  - [iOS](#ios)
-  - [macOS](#macos)
-  - [Windows](#windows)
-  - [Linux](#linux)
-
-## About
-
-LocalSend is a cross-platform app that enables secure communication between devices using a REST API and HTTPS encryption. Unlike other messaging apps that rely on external servers, LocalSend doesn't require an internet connection or third-party servers, making it a fast and reliable solution for local communication.
-
-## Sponsors
-
-Supported by TestMu AI
-
-<a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=localsend" target="_blank">
-    <img src="https://localsend.org/img/sponsors/tesmu.svg" style="vertical-align: middle;" width="250" height="45" />
-</a>
-
-## Screenshots
-
-<img src="https://localsend.org/img/screenshot-iphone.webp" alt="iPhone screenshot" height="300"/> <img src="https://localsend.org/img/screenshot-pc.webp" alt="PC screenshot" height="300"/>
+- [Command line](#command-line)
+- [Contributing](#contributing)
 
 ## Download
 
-[![Packaging status](https://repology.org/badge/tiny-repos/localsend.svg)](https://repology.org/project/localsend/versions)
+Get the apps from [GitHub Releases](https://github.com/paul-rodenburg/localsend-native/releases).
 
-It is recommended to download the app either from an app store or from a package manager because the app does not have an auto-update.
+| Platform | App     | Requirements                     | File                            |
+|----------|---------|----------------------------------|---------------------------------|
+| macOS    | SwiftUI | macOS 26 or later, Apple silicon | `LocalSend-<version>-macOS.dmg` |
+| Windows  | WinUI 3 | In development, not released yet |                                 |
 
-| Windows                 | macOS                   | Linux              | Android        | iOS           | Fire OS    |
-|-------------------------|-------------------------|--------------------|----------------|---------------|------------|
-| [Winget][]              | [App Store][]           | [Flathub][]        | [Play Store][] | [App Store][] | [Amazon][] |
-| [Scoop][]               | [Homebrew][]            | [Nixpkgs][]        | [F-Droid][]    |               |            |
-| [Chocolatey][]          | [DMG Installer][latest] | [Snap][]           | [APK][latest]  |               |            |
-| [EXE Installer][latest] |                         | [AUR][]            |                |               |            |
-| [Portable ZIP][latest]  |                         | [TAR][latest]      |                |               |            |
-|                         |                         | [DEB][latest]      |                |               |            |
-|                         |                         | [AppImage][latest] |                |               |            |
+**macOS:** open the disk image and drag LocalSend to **Applications**. If macOS blocks the first launch, open **System Settings > Privacy & Security** and choose **Open Anyway**. Then allow access to the local network, because LocalSend cannot find other devices without it.
 
-Read more about [distribution channels][].
+The macOS app is available in English, Dutch, French, German and Spanish. More languages can be [added](#contributing).
 
-[windows store]: https://www.microsoft.com/store/apps/9NCB4Z0TZ6RR
-[app store]: https://apps.apple.com/us/app/localsend/id1661733229
-[play store]: https://play.google.com/store/apps/details?id=org.localsend.localsend_app
-[f-droid]: https://f-droid.org/packages/org.localsend.localsend_app
-[amazon]: https://www.amazon.com/dp/B0BW6MP732
-[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LocalSend/LocalSend
-[scoop]: https://scoop.sh/#/apps?s=0&d=1&o=true&q=localsend&id=fb88113be361ca32c0dcac423cb4afdeda0b0c66
-[chocolatey]: https://community.chocolatey.org/packages/localsend
-[homebrew]: https://formulae.brew.sh/cask/localsend
-[flathub]: https://flathub.org/apps/details/org.localsend.localsend_app
-[nixpkgs]: https://search.nixos.org/packages?show=localsend
-[snap]: https://snapcraft.io/localsend
-[aur]: https://aur.archlinux.org/packages/localsend-bin
-[latest]: https://github.com/localsend/localsend/releases/latest
-[distribution channels]: https://github.com/localsend/localsend/blob/main/CONTRIBUTING.md#distribution
+## Features
 
-**Compatibility**
+These describe the macOS app.
 
-| Platform | Minimum Version | Note                                                                                                                        |
-|----------|-----------------|-----------------------------------------------------------------------------------------------------------------------------|
-| Android  | 7.0             | The last version to support Android 5 and 6 is v1.17.0.                                                                     |
-| iOS      | 13.0            | The last version to support iOS 12 is v1.17.0. Sharing from other apps requires iOS 14 or later.                               |
-| macOS    | 11 Big Sur      | Use OpenCore Legacy Patcher 2.0.2 (See [#1005](https://github.com/localsend/localsend/issues/1005#issuecomment-2449899384)) |
-| Windows  | 10              | The last version to support Windows 7 is v1.15.4.   |
-| Linux    | N.A.            | Deps: Gnome: `xdg-desktop-portal` and `xdg-desktop-portal-gtk`, KDE: `xdg-desktop-portal` and `xdg-desktop-portal-kde`      |
+**Sending and receiving**
+
+- Send files, folders, links and text to one or more devices. Drop them on the window, a device or the menu bar icon, or paste them.
+- Send to a favorite that is away. The files follow when it is back.
+- Send everything that appears in a folder automatically.
+- Save photos, videos and other kinds of files in their own folders, or make a folder for each sender. Received photos can go straight to Photos.
+- Convert HEIC photos to JPEG, and limit the speed.
+- Exchange files with devices that only have a browser, through a link or QR code.
+
+**Devices and security**
+
+- Choose who can find your Mac: everyone, your favorites or nobody. You can set this for each network.
+- Accept files per request, or automatically from your favorites. Each favorite can have its own rule, folder, name and icon.
+- Block devices, and protect your Mac with a PIN.
+- Show the name of your Mac, a name of your own, or a random name such as "Cute Pumpkin".
+
+**Part of macOS**
+
+- Send from other apps with the Share menu or **Services > Send with LocalSend**. Turn the Share menu on once in **Settings > General**.
+- Use LocalSend in Shortcuts, Siri and Spotlight.
+- Add your favorites to the desktop as a widget, or to Control Center.
+- Accept files in the notification, and find them later by sender with Finder tags.
+
+**Between the native apps**
+
+- Continue a transfer after the connection was lost.
+- Pair two computers with a QR code, and share the clipboard between them.
+
+These last two need LocalSend Native on both sides. Everything else works with the original LocalSend app, too. To never use anything but the original protocol, turn on **Settings > Network > Compatibility mode**.
+
+The history, statistics, a connection check, your own keyboard shortcuts and a backup of your settings are also there.
+
+## Updates
+
+The macOS app checks GitHub Releases when it starts and downloads a new version in the background. It is installed when you quit, or right away with **Restart and Update**. Every update is verified with a signature before it is installed.
+
+**Settings > Updates** has the release notes, prereleases, earlier versions and the switch for automatic updates. Without automatic updates, use **LocalSend > Check for Updates…**. These checks are the only time the app itself contacts the internet.
+
+The release notes are also in [versions.md](versions.md).
 
 ## Setup
 
-In most cases, LocalSend should work out of the box. However, if you are having trouble sending or receiving files, you may need to configure your firewall to allow LocalSend to communicate over your local network.
+LocalSend normally works right away. If devices cannot find each other, allow this traffic in your firewall:
 
-| Traffic Type | Protocol | Port  | Action |
-|--------------|----------|-------|--------|
-| Incoming     | TCP, UDP | 53317 | Allow  |
-| Outgoing     | TCP, UDP | Any   | Allow  |
+| Traffic  | Protocol | Port  |
+|----------|----------|-------|
+| Incoming | TCP, UDP | 53317 |
+| Outgoing | TCP, UDP | Any   |
 
-On Linux, for example with `ufw`: `sudo ufw allow 53317`. With `firewalld`: `sudo firewall-cmd --permanent --add-port=53317/tcp`, `sudo firewall-cmd --permanent --add-port=53317/udp`, then `sudo firewall-cmd --reload`.
+Only one app can use port 53317. If another copy of LocalSend is running, the macOS app offers a different port. Some devices then no longer find your Mac on their own, so quit the other copy if you can.
 
-Also make sure to disable AP isolation on your router. It should be usually disabled by default but some routers may have it enabled (especially guest networks).
-See [troubleshooting](#troubleshooting) for more information.
+## Troubleshooting
 
-**Portable Mode**
+| Problem              | Platform | Solution                                                                                                                    |
+|----------------------|----------|-----------------------------------------------------------------------------------------------------------------------------|
+| Device not visible   | Any      | Turn off AP isolation on your router. It blocks connections between devices, and is often on for guest networks.            |
+| Device not visible   | Any      | Allow local network traffic in your VPN, or turn the VPN off for a moment.                                                  |
+| Device not visible   | macOS    | Turn LocalSend off and on again in **System Settings > Privacy & Security > Local Network**.                                |
+| Device not visible   | macOS    | Use **View > Check the Connection…** to see what is wrong.                                                                  |
+| Device not visible   | macOS    | Enter the address of the other device with **View > Connect to Address…**, then add the device to your favorites.           |
+| Device not visible   | Windows  | Set your network to **Private** in the Windows settings. Windows blocks more on public networks.                            |
+| Transfers are slow   | Any      | Use a 5 GHz Wi-Fi network or a cable.                                                                                       |
 
-(Introduced in v1.13.0)
+## How it works
 
-Create a file named `settings.json` located in the same directory as the executable.
-This file can be empty.
-The app will use this file to store settings instead of the default location.
+Devices find each other with multicast messages on the local network and exchange files over HTTPS. Each device makes its own certificate, and favorites are recognized by it. Your files go straight to the other device. The exception is a browser link, which uses plain HTTP unless you turn on encryption.
 
-**Start hidden**
+| Path             | Contents                                                           |
+|------------------|--------------------------------------------------------------------|
+| `macos/`         | The macOS app                                                      |
+| `bridge/`        | Everything the native apps share, in Rust                          |
+| `translations/`  | The languages of the native apps                                   |
+| `packages/core/` | The LocalSend protocol in Rust: discovery, server and client       |
+| `cli/`           | The command line client                                            |
 
-(Updated in v1.15.0)
+## Building
 
-To start the app hidden (only in tray), use the `--hidden` flag (example: `localsend_app.exe --hidden`).
+### macOS
 
-On v1.14.0 and earlier, the app starts hidden if `autostart` flag is set, and the hidden setting is enabled.
+Install Xcode 27 and [Rust](https://www.rust-lang.org/tools/install), then run:
 
-## How It Works
-
-LocalSend uses a secure communication protocol that allows devices to communicate with each other using a REST API. All data is sent securely over HTTPS, and the TLS/SSL certificate is generated on the fly on each device, ensuring maximum security.
-
-For more information on the LocalSend Protocol, see the [documentation](https://github.com/localsend/protocol).
-
-## Dependency Hierarchy
-
-![Dependency hierarchy](support/docs/dependency-hierarchy.svg)
-
-## Getting Started
-
-To compile LocalSend from the source code, follow these steps:
-
-1. Install Flutter [directly](https://flutter.dev) or using [fvm](https://fvm.app) (see [version required](.fvmrc))
-2. Install [Rust](https://www.rust-lang.org/tools/install)
-3. Clone the `LocalSend` repository
-4. Run `cd app` to enter the app directory
-5. Run `flutter pub get` to download dependencies
-6. Run `flutter run` to start the app
-
-> [!NOTE]
-> LocalSend currently requires an older Flutter version (specified in [.fvmrc](.fvmrc))
-> and thus build issues may be caused by a mismatch between the required and the (system-wide) installed Flutter version.  
-> To make development more consistent, LocalSend uses [fvm](https://fvm.app) to manage the project Flutter version.
-> After installing `fvm`, run `fvm flutter` instead of `flutter`.
-
-## Command Line Interface
-
-The LocalSend CLI is a terminal client built on LocalSend Protocol v2.
-
-Linux CLI archives on the [releases page](https://github.com/localsend/localsend/releases) are available for x86-64 and ARM64. Use the `-musl.tar.gz` archives for Alpine Linux (static musl binaries); the other Linux CLI archives use glibc.
-
-On macOS and Linux, install the CLI with [Homebrew](https://brew.sh):
-
-```shell
-brew update
-brew install localsend-cli
+```bash
+macos/build.sh
+open macos/.build/LocalSend.app
 ```
 
-To upgrade an existing installation:
+The [macOS guide](macos/README.md) explains the structure, the tests and how to publish a release.
 
-```shell
-brew update
-brew upgrade localsend-cli
+### Windows
+
+The source of the WinUI 3 app is not in this repository yet. It can use the same [bridge](bridge/README.md) as the macOS app, and the [feature list](bridge/FEATURES.md) shows what is needed to match it.
+
+## Command line
+
+`localsend-cli` sends and receives files in a terminal. Build it with Rust:
+
+```bash
+cargo build --release -p localsend-cli
 ```
 
-Run `localsend-cli --help` to see every available option and hotkey.
+The program is then in `target/release`. Start it without arguments to receive files, or use `send`:
 
-Use the `send` command with one or more files, directories, or a mixture of both:
-
-```shell
+```bash
 localsend-cli send report.pdf photo.jpg ./project-backup
-```
-
-The command opens the discovered-device list; select the destination interactively
-and press Enter to start the transfer.
-
-To select the destination without an interactive device list, pass its exact alias
-or IP address:
-
-```shell
 localsend-cli send --to "Cute Tomato" report.pdf
 localsend-cli send --to 192.168.27.26 report.pdf
-```
-
-An alias must uniquely identify a discovered device. An IP address is probed directly
-over HTTPS on LocalSend's default port (`53317`).
-
-To send a text message instead of files, use `--text` together with `--to`.
-Pass `-` to read the text from stdin:
-
-```shell
 localsend-cli send --to "Cute Tomato" --text "https://localsend.org"
 echo "Hello" | localsend-cli send --to "Cute Tomato" --text -
 ```
 
-A single trailing line break is dropped from stdin. Text longer than 64 KB is sent as
-a `.txt` file instead. Stdin must be UTF-8 and at most 16 MB; send other data as a file.
-
-Directories are collected recursively. Their selected root names and nested paths
-are preserved on the receiver. Empty directories are not sent because LocalSend
-transfers file entries rather than directory entries.
+Without `--to` you pick the device from a list. A name has to match exactly one device, and an address is tried on port 53317. Folders keep their structure, but empty folders are not sent. Run `localsend-cli --help` for all options and hotkeys.
 
 ## Contributing
 
-We welcome contributions from anyone interested in helping improve LocalSend. If you'd like to contribute, there are a few ways to get involved:
+Report bugs and ideas for the native apps in the [issues of this repository](https://github.com/paul-rodenburg/localsend-native/issues). To translate the apps, edit your language in `translations/`. The [bridge guide](bridge/README.md#translations) explains how. Changes to the protocol belong in the [original project](https://github.com/localsend/localsend).
 
-### Translation
+## Credits
 
-You can help translate LocalSend into other languages by forking this repository and opening a pull request.
-
-The translations are located in the [app/assets/i18n](https://github.com/localsend/localsend/tree/main/app/assets/i18n) directory. Edit the `_missing_translations_<locale>.json` or `<locale>.json` file to add or update translations.
-
-**_Take note:_ Fields decorated with `@` are not meant to be translated; they are not used in the app in any way, being merely informative text about the file or to give context to the translator.**
-
-### Bug Fixes and Improvements
-
-- **Bug Fixes:** If you find a bug, please create a pull request with a clear description of the issue and how to fix it.
-- **Improvements:** Have an idea for how to improve LocalSend? Please create an issue first to discuss why the improvement is needed.
-
-For more information, see the [contributing guide](https://github.com/localsend/localsend/blob/main/CONTRIBUTING.md).
-
-## Troubleshooting
-
-| Issue              | Platform (Sending) | Platform (Receiving) | Solution                                                                                                                                |
-|--------------------|--------------------|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| Device not visible | Any                | Any                  | Make sure to disable AP-Isolation on your router. If it is enabled, connections between devices are forbidden.                          |
-| Device not visible | Any                | Windows              | Make sure to configure your network as a "private" network. Windows might be more restrictive when the network is configured as public. |
-| Device not visible | macOS, iOS         | Any                  | You can try to toggle the "Local Network" permission under "Privacy" in the OS settings.                                                |
-| Device not visible | Any                | Any                  | If a VPN is active, allow local/LAN traffic or temporarily disable the VPN. Some VPNs block local network connections by default.       |
-| Device not visible | Any                | Any                  | Use manual sending to enter the receiver's IP address directly. If that works, add the device to favorites so it is probed directly.    |
-| Speed too slow     | Any                | Any                  | Use 5 Ghz                                                                                                                               |
-| Speed too slow     | Any                | Android              | Known issue. https://github.com/flutter-cavalry/saf_stream/issues/4                                                                     |
-
-## Building
-
-These commands are intended for maintainers only. Make sure to run them from the `app` directory.
-
-### Android
-
-Traditional APK
-
-```bash
-flutter build apk
-```
-
-AppBundle for Google Play
-
-```bash
-flutter build appbundle
-```
-
-### iOS
-
-```bash
-flutter build ipa
-```
-
-### macOS
-
-```bash
-flutter build macos
-```
-
-### Windows
-
-**Traditional**
-
-```bash
-flutter build windows
-```
-
-**Local MSIX App**
-
-```bash
-flutter pub run msix:create
-```
-
-**Store ready**
-
-```bash
-flutter pub run msix:create --store
-```
-
-### Linux
-
-**Traditional**
-
-```bash
-flutter build linux
-```
-
-**AppImage**
-
-```bash
-appimage-builder --recipe AppImageBuilder.yml
-```
-
-**Snap**
-
-Instructions in [localsend/snap/README.md](https://github.com/localsend/snap/blob/main/README.md)
-
-## Contributors
-
-<a href="https://github.com/localsend/localsend/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=localsend/localsend"  alt="Localsend Contributors"/>
-</a>
+LocalSend is made by [Tien Nam Do and its contributors](https://github.com/localsend/localsend/graphs/contributors). It is available under the [Apache License 2.0](LICENSE), as are the apps in this repository.

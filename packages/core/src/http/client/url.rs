@@ -6,7 +6,7 @@ pub struct TargetUrl<'a> {
     pub protocol: &'static str,
     pub host: String,
     pub port: u16,
-    pub path: &'static str,
+    pub path: &'a str,
 
     /// Query parameters as raw key-value pairs; encoded when building the URL.
     pub params: &'a [(&'static str, &'a str)],
@@ -15,6 +15,9 @@ pub struct TargetUrl<'a> {
 pub enum ApiVersion {
     V2,
     V3,
+
+    /// The requests of [`crate::http::server::extension`].
+    Extension,
 }
 
 impl<'a> TargetUrl<'a> {
@@ -35,6 +38,7 @@ impl<'a> TargetUrl<'a> {
             match self.version {
                 ApiVersion::V2 => "v2",
                 ApiVersion::V3 => "v3",
+                ApiVersion::Extension => "native/v1",
             },
             self.path
         );

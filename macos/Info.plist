@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>LocalSend</string>
+    <key>CFBundleDisplayName</key><string>LocalSend</string>
+    <key>CFBundleExecutable</key><string>LocalSend</string>
+    <key>CFBundleIdentifier</key><string>org.localsend.native</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.0</string>
+    <key>CFBundleVersion</key><string>0</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>NSAccentColorName</key><string>AccentColor</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>ITSAppUsesNonExemptEncryption</key><false/>
+    <key>NSHumanReadableCopyright</key><string>Copyright © 2022-2026 Tien Nam Do</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>LocalSend uses the local network to find nearby devices and to exchange files with them.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>LocalSend uses the camera to scan the pairing code of another device.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>LocalSend adds the photos and videos that you receive to your library.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key><string>org.localsend.native</string>
+            <key>CFBundleURLSchemes</key><array><string>localsend-native</string></array>
+        </dict>
+    </array>
+    <key>ReleasesPage</key><string>https://github.com/paul-rodenburg/localsend-native/releases</string>
+    <key>ReleasesAPI</key><string>https://api.github.com/repos/paul-rodenburg/localsend-native/releases</string>
+    <key>SUFeedURL</key><string>https://github.com/paul-rodenburg/localsend-native/releases/latest/download/appcast.xml</string>
+    <key>SUEnableInstallerLauncherService</key><true/>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUAutomaticallyUpdate</key><true/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
+    <key>SURequireSignedFeed</key><true/>
+    <key>SURequireFeedBundleIdentifier</key><true/>
+    <key>SUAllowsPackageUpdates</key><false/>
+    <key>SUEnableSystemProfiling</key><false/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>File or folder</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key>
+            <array><string>public.data</string><string>public.content</string><string>public.folder</string></array>
+        </dict>
+    </array>
+    <key>NSServices</key>
+    <array>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>Send with LocalSend</string></dict>
+            <key>NSMessage</key><string>sendItems</string>
+            <key>NSPortName</key><string>LocalSend</string>
+            <key>NSRequiredContext</key><dict/>
+            <key>NSSendTypes</key>
+            <array><string>public.file-url</string><string>public.utf8-plain-text</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>

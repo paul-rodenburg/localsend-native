@@ -14,15 +14,18 @@ This is a multi-language monorepo: a Flutter app on top of a Rust protocol imple
 
 | Path                           | What it is                                                                                                                                                  |
 |--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `app/`                         | The Flutter app (`localsend_app`). UI, providers, persistence, platform channels.                                                                           |
+| `app/`                         | The Flutter app (`localsend_app`). UI, providers, persistence, platform channels. No macOS project: `macos/` replaces it.                                                                           |
 | `packages/localsend_isolates/` | Dart isolate layer + `flutter_rust_bridge` (FRB) bindings. Owns `rust/` (the Flutter plugin crate `rust_lib_localsend_app`) and `rust_builder/` (cargokit). |
 | `packages/core/`               | Rust crate `localsend`: protocol, HTTP server/client, crypto, WebRTC. No Flutter dependency.                                                                |
 | `packages/typed_isolates/`     | Small standalone package wrapping Dart `Isolate` with typed send/receive channels.                                                                          |
 | `server/`                      | Axum WebSocket signaling server for WebRTC (`/v1/ws`). Deployed separately, see `server/Dockerfile`.                                                        |
 | `cli/`                         | Rust CLI crate (`localsend-cli`): interactive terminal client on top of `packages/core` (v2 HTTP + multicast).                                              |
+| `bridge/`                      | Rust crate (`localsend-bridge`) with all logic of the native apps, behind a JSON/C interface on `packages/core`. See `bridge/README.md`.                    |
+| `macos/`                       | Native SwiftUI app for macOS 26+ on top of `bridge/`, no Flutter. See `macos/README.md`.                                                                    |
+| `translations/`                | Texts of the native apps. The key is the English text. Not used by the Flutter app.                                                                         |
 | `support/scripts/`             | Release/packaging scripts (per-platform builds, MSIX, Inno Setup, FOSS stripping).                                                                          |
 
-The four Rust crates (`packages/core`, `packages/localsend_isolates/rust`, `server`, `cli`) form a single Cargo workspace rooted at the repository root: one shared `Cargo.lock` and `target/`, and `[profile.*]` settings live only in the root `Cargo.toml` (member profiles would be ignored). Cargokit still builds the plugin crate into its own target dir during Flutter builds.
+The five Rust crates (`packages/core`, `packages/localsend_isolates/rust`, `server`, `cli`, `bridge`) form a single Cargo workspace rooted at the repository root: one shared `Cargo.lock` and `target/`, and `[profile.*]` settings live only in the root `Cargo.toml` (member profiles would be ignored). `server/Dockerfile` has to copy every member. Cargokit still builds the plugin crate into its own target dir during Flutter builds.
 
 The three Dart packages (`app`, `packages/localsend_isolates`, `packages/typed_isolates`) form a pub workspace rooted at the repository root: one shared `pubspec.lock` and `.dart_tool/`, resolved by running `pub get` from any member. `rust_builder` and the vendored `cargokit/build_tool` are deliberately not members and still resolve standalone.
 
@@ -131,6 +134,11 @@ The discovery store (`packages/core/src/discovery/store.rs`) dedupes devices by 
 
 One socket is bound per interface IPv4 address (`SO_REUSEPORT`/`SO_REUSEADDR` + `IP_MULTICAST_IF`), because a single socket only sends on one interface. Multicast loopback stays on so that instances on one host see each other; own messages are dropped by fingerprint. IPv6 is a LocalSend extension (group `ff12::fd3a:e420`, `DEFAULT_MULTICAST_GROUP_V6`), enabled by setting `group_v6`: one `IPV6_V6ONLY` socket per interface, joined by interface index. `Discovered` carries the source's scope ID (interface index), which link-local IPv6 sources need for the HTTP answer.
 
+### Native apps
+
+New behavior of the native apps belongs in `bridge/`, so that macOS and Windows both get it. An app only draws the interface and does what needs its system. After a protocol change, update `bridge/messages.json` (`UPDATE_MESSAGES=1 cargo test -p localsend-bridge --test messages`), `macos/Sources/Engine.swift` and `bridge/FEATURES.md`.
+Sending and receiving must keep working with the original app: anything beyond protocol v2 goes below `/api/localsend/native/v1/`, only after `hello`, and stops with the `compatibility` setting.
+
 ### i18n
 
 Slang, source files in `app/assets/i18n/` (`<locale>.json` plus `_missing_translations_<locale>.json`), generated output in `app/lib/gen/`. Translations are contributed via pull requests; fields prefixed with `@` are metadata for translators and are not used by the app. `app/test/unit/i18n_test.dart` guards the locale set.
@@ -141,4 +149,6 @@ Slang, source files in `app/assets/i18n/` (`<locale>.json` plus `_missing_transl
 
 ## Release notes
 
-`app/pubspec.yaml`'s version must match `#define MyAppVersion` in `support/scripts/compile_windows_exe-inno.iss` and the `version` in `cli/Cargo.toml` (the CLI prints it in its start banner) — CI fails on a mismatch. Platform build commands and release steps are documented in `README.md` ("Building") and `CONTRIBUTING.md` ("Release").
+The native apps have their own version: the first heading in `versions.md`. `macos/build.sh --release` makes the files for a GitHub release, see `macos/README.md`. The rest of this section is about the Flutter app.
+
+`app/pubspec.yaml`'s version must match `#define MyAppVersion` in `support/scripts/compile_windows_exe-inno.iss` and the `version` in `cli/Cargo.toml` (the CLI prints it in its start banner) — CI fails on a mismatch. Release steps are documented in `CONTRIBUTING.md` ("Release"), platform builds in `support/scripts/`.

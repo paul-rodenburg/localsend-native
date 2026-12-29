@@ -1,5 +1,6 @@
 pub mod common;
 mod connection_limit;
+pub mod extension;
 pub mod internal;
 mod peer_ip;
 pub mod v2;
@@ -9,6 +10,7 @@ pub mod web;
 pub use peer_ip::PeerIp;
 
 use crate::crypto::cert::{fingerprint_from_cert_der, public_key_from_cert_der};
+use crate::http::server::extension::{ExtensionConfig, EXTENSION_PATH};
 use crate::http::server::internal::{InternalConfig, InternalState};
 use crate::http::server::v2::ServerEventV2;
 use crate::http::server::web::{WebConfig, WebShare};
@@ -88,6 +90,9 @@ pub struct AppState {
     /// State of the v2 protocol endpoints. `None` disables the v2 routes.
     v2: Option<Arc<V2State>>,
 
+    /// Requests and visibility rules of the application itself.
+    extension: Option<ExtensionConfig>,
+
     /// Limits the connections being served, shared by the IPv4 and IPv6 listeners.
     connection_limiter: Arc<ConnectionLimiter>,
 }
@@ -98,6 +103,7 @@ impl AppState {
         internal_config: Option<InternalConfig>,
         v2_config: Option<ServerConfigV2>,
         web_config: WebConfig,
+        extension: Option<ExtensionConfig>,
     ) -> Self {
         let v2 = v2_config.map(|config| {
             Arc::new(V2State {
@@ -122,6 +128,7 @@ impl AppState {
                 NonZeroUsize::new(200).unwrap(),
             ))),
             v2,
+            extension,
             connection_limiter: ConnectionLimiter::new(MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP),
         }
     }
@@ -223,13 +230,45 @@ pub async fn start_with_port(
     web_config: WebConfig,
     stop_rx: oneshot::Receiver<()>,
 ) -> anyhow::Result<ServerHandle> {
+    start_with_extension(
+        port,
+        tls_config,
+        info,
+        internal_config,
+        v2_config,
+        web_config,
+        None,
+        stop_rx,
+    )
+    .await
+}
+
+/// Like [`start_with_port`], for an application with its own requests or
+/// visibility rules.
+#[allow(clippy::too_many_arguments)]
+pub async fn start_with_extension(
+    port: u16,
+    tls_config: Option<TlsConfig>,
+    info: ClientInfo,
+    internal_config: Option<InternalConfig>,
+    v2_config: Option<ServerConfigV2>,
+    web_config: WebConfig,
+    extension: Option<ExtensionConfig>,
+    stop_rx: oneshot::Receiver<()>,
+) -> anyhow::Result<ServerHandle> {
     // Installed before returning, so that a client built right after (which
     // skips the install when a provider exists) does not race the accept task.
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     let ipv4_socket_addr = SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), port);
     let info = Arc::new(Mutex::new(info));
-    let state = AppState::new(info.clone(), internal_config, v2_config, web_config);
+    let state = AppState::new(
+        info.clone(),
+        internal_config,
+        v2_config,
+        web_config,
+        extension,
+    );
 
     let ipv4_listener = tokio::net::TcpListener::bind(ipv4_socket_addr).await?;
     // With port 0, the IPv6 listener must reuse the port the IPv4 listener got.
@@ -604,6 +643,11 @@ impl RequestClientInfo {
         }
     }
 
+    /// The fingerprint of the client certificate, `None` without one.
+    fn proven_fingerprint(&self) -> Option<String> {
+        self.cert.as_deref().map(fingerprint_from_cert_der)
+    }
+
     fn extract_public_key(&self) -> Option<String> {
         match &self.cert {
             Some(cert) => match public_key_from_cert_der(cert) {
@@ -665,6 +709,10 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
                 return Err(AppError::Status(StatusCode::NOT_FOUND));
             }
 
+            if !is_visible(&state, &client_info) {
+                return Err(AppError::Status(StatusCode::NOT_FOUND));
+            }
+
             Ok(v2::info(state).await?.into_response())
         }
         (&Method::POST, "/api/localsend/v2/prepare-upload") => {
@@ -688,6 +736,9 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
 
             v2::cancel(req, state, client_info).await
         }
+        (&Method::POST, path) if path.starts_with(EXTENSION_PATH) => {
+            extension::handle(req, state, client_info).await
+        }
         // The versioned path is retained for compatibility, but this endpoint is internal.
         (&Method::POST, "/api/localsend/v2/show") => internal::show(req, state).await,
         (&Method::POST, "/api/localsend/v3/nonce") => {
@@ -706,4 +757,12 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
             Ok(res)
         }
     }
+}
+
+/// Whether the application lets this client see the device.
+pub(crate) fn is_visible(state: &AppState, client_info: &RequestClientInfo) -> bool {
+    state
+        .extension
+        .as_ref()
+        .is_none_or(|it| (it.visibility)(client_info.proven_fingerprint().as_deref()))
 }

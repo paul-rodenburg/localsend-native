@@ -1,0 +1,4 @@
+module LocalSendBridge {
+    header "localsend.h"
+    export *
+}

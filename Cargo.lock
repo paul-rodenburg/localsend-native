@@ -2220,6 +2220,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "localsend-bridge"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "futures-util",
+ "localsend",
+ "mime_guess",
+ "pem 4.0.0",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "walkdir",
+]
+
+[[package]]
 name = "localsend-cli"
 version = "1.19.2"
 dependencies = [

@@ -206,6 +206,10 @@ pub(crate) async fn register(
         }
     }
 
+    if !super::is_visible(&state, &client_info) {
+        return Err(AppError::Status(StatusCode::NOT_FOUND));
+    }
+
     let info = state.info.lock().await.clone();
     let download = state.web.share.download().is_some();
 

@@ -1,0 +1,617 @@
+{
+  "commands": [
+    {
+      "command": "start",
+      "platform": {
+        "computerName": "DESKTOP",
+        "dataFolder": "C:\\Users\\ann\\AppData\\Local\\LocalSend",
+        "downloads": "C:\\Users\\ann\\Downloads",
+        "language": "nl-NL",
+        "name": "Windows",
+        "utcOffset": 60
+      }
+    },
+    {
+      "command": "settings",
+      "settings": {
+        "accept": "off",
+        "compatibility": false,
+        "convertPhotos": false,
+        "createChecksums": false,
+        "customName": "Desk",
+        "destination": "/Users/ann/Received",
+        "discoveryTimeout": 500,
+        "encryption": true,
+        "folderRules": [
+          {
+            "folder": "/Users/ann/Pictures",
+            "kind": "photos"
+          }
+        ],
+        "keepHistory": true,
+        "nameSource": "computer",
+        "networkRules": [
+          {
+            "id": "aa:bb",
+            "name": "Home",
+            "visibility": "everyone"
+          }
+        ],
+        "newNetworks": "hidden",
+        "pin": "",
+        "port": 53317,
+        "randomName": "",
+        "requirePin": false,
+        "senderFolders": false,
+        "shareClipboard": false,
+        "speedLimit": 0,
+        "verifyChecksums": true,
+        "visibility": "everyone",
+        "watch": {
+          "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "folder": "/Users/ann/Out"
+        }
+      }
+    },
+    {
+      "command": "randomName"
+    },
+    {
+      "command": "setDevice",
+      "device": {
+        "accept": true,
+        "address": {
+          "host": "192.168.1.20",
+          "https": true,
+          "port": 53317
+        },
+        "alias": "Smart Tomato",
+        "blocked": false,
+        "favorite": true,
+        "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "folder": "/Users/ann/Phone",
+        "icon": "phone",
+        "kind": "mobile",
+        "model": "Pixel",
+        "nickname": "Phone of Ann",
+        "paired": false
+      }
+    },
+    {
+      "command": "network",
+      "network": {
+        "id": "aa:bb",
+        "name": "Home"
+      }
+    },
+    {
+      "command": "restart"
+    },
+    {
+      "command": "refresh",
+      "scan": true
+    },
+    {
+      "address": {
+        "host": "192.168.1.20",
+        "https": true,
+        "port": 53317
+      },
+      "command": "probe"
+    },
+    {
+      "command": "answer",
+      "files": [
+        "a"
+      ],
+      "id": "1"
+    },
+    {
+      "accept": true,
+      "command": "answerDownload",
+      "id": "1"
+    },
+    {
+      "command": "send",
+      "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+      "id": "1",
+      "items": [
+        {
+          "path": "/Users/ann/a.txt"
+        },
+        {
+          "text": "Hello"
+        }
+      ]
+    },
+    {
+      "command": "pin",
+      "id": "1",
+      "pin": "1234"
+    },
+    {
+      "command": "cancel",
+      "id": "1"
+    },
+    {
+      "command": "converted",
+      "id": "1",
+      "path": "/tmp/a.jpg"
+    },
+    {
+      "command": "shareLink",
+      "encryption": false,
+      "items": [
+        {
+          "text": "Hello"
+        }
+      ],
+      "pin": null
+    },
+    {
+      "command": "receiveLink",
+      "encryption": true
+    },
+    {
+      "command": "stopLink"
+    },
+    {
+      "active": true,
+      "command": "showPairing"
+    },
+    {
+      "code": "localsend-native://pair?…",
+      "command": "pair"
+    },
+    {
+      "command": "clipboard",
+      "text": "Hello"
+    },
+    {
+      "command": "removeHistory",
+      "ids": [
+        "1"
+      ]
+    },
+    {
+      "command": "clearHistory"
+    },
+    {
+      "command": "resetStatistics"
+    },
+    {
+      "app": {
+        "menuBar": true
+      },
+      "command": "backup",
+      "path": "/Users/ann/backup.json"
+    },
+    {
+      "command": "restore",
+      "path": "/Users/ann/backup.json"
+    },
+    {
+      "address": {
+        "host": "192.168.1.20",
+        "https": true,
+        "port": 53317
+      },
+      "command": "check"
+    }
+  ],
+  "events": [
+    {
+      "event": "settings",
+      "settings": {
+        "accept": "off",
+        "compatibility": false,
+        "convertPhotos": false,
+        "createChecksums": false,
+        "customName": "Desk",
+        "destination": "/Users/ann/Received",
+        "discoveryTimeout": 500,
+        "encryption": true,
+        "folderRules": [
+          {
+            "folder": "/Users/ann/Pictures",
+            "kind": "photos"
+          }
+        ],
+        "keepHistory": true,
+        "nameSource": "computer",
+        "networkRules": [
+          {
+            "id": "aa:bb",
+            "name": "Home",
+            "visibility": "everyone"
+          }
+        ],
+        "newNetworks": "hidden",
+        "pin": "",
+        "port": 53317,
+        "randomName": "",
+        "requirePin": false,
+        "senderFolders": false,
+        "shareClipboard": false,
+        "speedLimit": 0,
+        "verifyChecksums": true,
+        "visibility": "everyone",
+        "watch": {
+          "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "folder": "/Users/ann/Out"
+        }
+      }
+    },
+    {
+      "devices": [
+        {
+          "accept": true,
+          "address": {
+            "host": "192.168.1.20",
+            "https": true,
+            "port": 53317
+          },
+          "alias": "Smart Tomato",
+          "blocked": false,
+          "favorite": true,
+          "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "folder": "/Users/ann/Phone",
+          "icon": "phone",
+          "kind": "mobile",
+          "model": "Pixel",
+          "nickname": "Phone of Ann",
+          "paired": false
+        }
+      ],
+      "event": "knownDevices"
+    },
+    {
+      "entries": [
+        {
+          "date": 1798502400000,
+          "device": "Phone of Ann",
+          "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "id": "1",
+          "incoming": true,
+          "name": "a.jpg",
+          "path": "/Users/ann/a.jpg",
+          "size": 10
+        }
+      ],
+      "event": "history"
+    },
+    {
+      "event": "statistics",
+      "statistics": {
+        "days": {
+          "2026-12-29": {
+            "received": 20,
+            "receivedFiles": 2,
+            "sent": 10,
+            "sentFiles": 1
+          }
+        },
+        "devices": {
+          "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB": {
+            "name": "Phone of Ann",
+            "received": 20,
+            "receivedFiles": 2,
+            "sent": 10,
+            "sentFiles": 1
+          }
+        },
+        "total": {
+          "received": 20,
+          "receivedFiles": 2,
+          "sent": 10,
+          "sentFiles": 1
+        }
+      }
+    },
+    {
+      "event": "visibility",
+      "network": {
+        "id": "aa:bb",
+        "name": "Home"
+      },
+      "visibility": "favorites"
+    },
+    {
+      "addresses": [
+        "192.168.1.2"
+      ],
+      "encryption": true,
+      "error": null,
+      "event": "status",
+      "fingerprint": "CDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCD",
+      "link": "share",
+      "links": [
+        "https://192.168.1.2:53317"
+      ],
+      "multicast": true,
+      "port": 53317,
+      "portInUse": false
+    },
+    {
+      "devices": [
+        {
+          "address": {
+            "host": "192.168.1.20",
+            "https": true,
+            "port": 53317
+          },
+          "alias": "Smart Tomato",
+          "favorite": true,
+          "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "icon": "phone",
+          "kind": "mobile",
+          "model": "Pixel",
+          "name": "Phone of Ann",
+          "online": true,
+          "paired": false
+        }
+      ],
+      "event": "devices"
+    },
+    {
+      "active": true,
+      "event": "searching"
+    },
+    {
+      "event": "probed",
+      "found": false,
+      "host": "192.168.1.20"
+    },
+    {
+      "device": {
+        "address": {
+          "host": "192.168.1.20",
+          "https": true,
+          "port": 53317
+        },
+        "alias": "Smart Tomato",
+        "favorite": true,
+        "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "icon": "phone",
+        "kind": "mobile",
+        "model": "Pixel",
+        "name": "Phone of Ann",
+        "online": true,
+        "paired": false
+      },
+      "event": "request",
+      "files": [
+        {
+          "id": "a",
+          "mime": "image/jpeg",
+          "name": "trip/a.jpg",
+          "size": 5000000000
+        }
+      ],
+      "folder": "/Users/ann/Downloads",
+      "id": "1",
+      "message": null,
+      "verified": true
+    },
+    {
+      "event": "requestEnded",
+      "id": "1"
+    },
+    {
+      "browser": "Safari",
+      "event": "downloadRequest",
+      "host": "192.168.1.30",
+      "id": "1"
+    },
+    {
+      "event": "downloading",
+      "host": "192.168.1.30",
+      "name": "a.jpg"
+    },
+    {
+      "device": {
+        "address": {
+          "host": "192.168.1.20",
+          "https": true,
+          "port": 53317
+        },
+        "alias": "Smart Tomato",
+        "favorite": true,
+        "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "icon": "phone",
+        "kind": "mobile",
+        "model": "Pixel",
+        "name": "Phone of Ann",
+        "online": true,
+        "paired": false
+      },
+      "event": "transfer",
+      "files": [
+        {
+          "id": "a",
+          "mime": "image/jpeg",
+          "name": "trip/a.jpg",
+          "size": 5000000000
+        }
+      ],
+      "id": "1",
+      "incoming": true
+    },
+    {
+      "bytes": 5000000000,
+      "event": "progress",
+      "id": "1",
+      "speed": 100
+    },
+    {
+      "error": null,
+      "event": "fileState",
+      "file": "a",
+      "id": "1",
+      "path": "/Users/ann/a.jpg",
+      "state": "finished"
+    },
+    {
+      "event": "convert",
+      "id": "1",
+      "path": "/Users/ann/a.heic"
+    },
+    {
+      "code": "localsend-native://pair?…",
+      "event": "pairing"
+    },
+    {
+      "device": {
+        "address": {
+          "host": "192.168.1.20",
+          "https": true,
+          "port": 53317
+        },
+        "alias": "Smart Tomato",
+        "favorite": true,
+        "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "icon": "phone",
+        "kind": "mobile",
+        "model": "Pixel",
+        "name": "Phone of Ann",
+        "online": true,
+        "paired": false
+      },
+      "error": null,
+      "event": "paired"
+    },
+    {
+      "device": {
+        "address": {
+          "host": "192.168.1.20",
+          "https": true,
+          "port": 53317
+        },
+        "alias": "Smart Tomato",
+        "favorite": true,
+        "fingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "icon": "phone",
+        "kind": "mobile",
+        "model": "Pixel",
+        "name": "Phone of Ann",
+        "online": true,
+        "paired": false
+      },
+      "event": "clipboard",
+      "text": "Hello"
+    },
+    {
+      "error": null,
+      "event": "backedUp"
+    },
+    {
+      "app": {
+        "menuBar": true
+      },
+      "error": null,
+      "event": "restored"
+    },
+    {
+      "event": "checked",
+      "findings": [
+        {
+          "advice": "Advice",
+          "level": "good",
+          "title": "Title"
+        },
+        {
+          "advice": "Advice",
+          "level": "warning",
+          "title": "Title"
+        },
+        {
+          "advice": "Advice",
+          "level": "problem",
+          "title": "Title"
+        }
+      ]
+    },
+    {
+      "event": "notice",
+      "text": "Text"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "queued"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "preparing"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "waiting"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "pin"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "pinInvalid"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "active"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "interrupted"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "finished"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "failed"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "declined"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "busy"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "cancelled"
+    },
+    {
+      "error": null,
+      "event": "state",
+      "id": "1",
+      "state": "cancelledByPeer"
+    }
+  ]
+}

@@ -316,6 +316,41 @@ impl LsHttpClientV2 {
         Ok(())
     }
 
+    /// Sends a request of an application extension, see
+    /// [`crate::http::server::extension`]. `path` starts with a slash.
+    ///
+    /// Devices without the extension answer with 404.
+    pub async fn extension(
+        &self,
+        ip: &str,
+        port: u16,
+        path: &str,
+        params: &[(&'static str, &str)],
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, ClientError> {
+        let url = TargetUrl {
+            version: ApiVersion::Extension,
+            // The peers recognize each other by their certificates.
+            protocol: ProtocolType::Https.as_str(),
+            host: ip.to_string(),
+            port,
+            path,
+            params,
+        }
+        .to_string();
+        let res = self
+            .client
+            .post(&url)
+            .header("Content-Type", "application/json")
+            .body(serde_json::to_string(body)?)
+            .send()
+            .await?;
+        if res.status() != StatusCode::OK {
+            return res.into_error().await;
+        }
+        Ok(res.json().await?)
+    }
+
     /// Gets device info from a remote device.
     ///
     /// GET /api/localsend/v2/info

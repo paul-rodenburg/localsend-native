@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "bridge",
     "cli",
     "packages/core",
     "packages/localsend_isolates/rust",
