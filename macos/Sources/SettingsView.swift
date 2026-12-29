@@ -30,8 +30,8 @@ enum SettingsPage: CaseIterable {
         case .updates: "arrow.triangle.2.circlepath"
         case .backup: "clock.arrow.trianglehead.counterclockwise.rotate.90"
         case .name: "desktopcomputer"
-        case .appearance: "circle.lefthalf.filled"
-        case .shortcuts: "keyboard"
+        case .appearance: "paintpalette.fill"
+        case .shortcuts: "keyboard.fill"
         case .receiving: "tray.and.arrow.down.fill"
         case .sending: "paperplane.fill"
         case .devices: "star.fill"
@@ -40,11 +40,21 @@ enum SettingsPage: CaseIterable {
         }
     }
 
+    /// The part of the square that the icon fills. Round icons can be larger than wide ones, as in System Settings.
+    var fill: Double {
+        switch self {
+        case .general: 0.75
+        case .network: 0.7
+        case .updates, .backup: 0.68
+        default: 0.65
+        }
+    }
+
     var color: Color {
         switch self {
         case .general, .shortcuts: .gray
         case .name, .backup: .teal
-        case .appearance: .black
+        case .appearance: .purple
         case .receiving: .green
         case .updates, .sending, .network: .blue
         case .devices: .orange
@@ -178,11 +188,11 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 6) {
-            SettingsIcon(page: page, size: 52)
-            Text(page.title).font(.title2.bold())
-            Text(page.summary).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-        }.frame(maxWidth: .infinity).padding(.vertical, 6).accessibilityElement(children: .combine)
+        VStack(spacing: 2) {
+            SettingsIcon(page: page, size: 48).padding(.bottom, 10)
+            Text(page.title).font(.title.bold())
+            Text(page.summary).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }.frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 10).accessibilityElement(children: .combine)
     }
 }
 
@@ -194,12 +204,12 @@ private struct SettingsIcon: View {
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.25, style: .continuous).fill(page.color.gradient)
             .overlay {
-                RoundedRectangle(cornerRadius: size * 0.25, style: .continuous).strokeBorder(.white.opacity(0.18), lineWidth: size / 40)
-                // A font size leaves wide and tall symbols different margins, so the symbol is fitted in a box.
-                Image(systemName: page.icon).resizable().scaledToFit().fontWeight(.medium).foregroundStyle(.white)
-                    .frame(width: size * 0.62, height: size * 0.62)
+                Image(systemName: page.icon).resizable().fontWeight(.medium).scaledToFit().foregroundStyle(.white)
+                    .frame(width: size * page.fill, height: size * page.fill)
             }
-            .frame(width: size, height: size).accessibilityHidden(true)
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(0.22), radius: size * 0.03, y: size * 0.02)
+            .accessibilityHidden(true)
     }
 }
 
