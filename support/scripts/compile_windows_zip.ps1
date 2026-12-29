@@ -1,15 +1,12 @@
+param([ValidateSet('x64', 'ARM64')] [string]$Platform = 'x64')
+
 # UNCOMMENT THESE LINES TO BUILD FROM LATEST COMMIT
 # git reset --hard origin/main
 # git pull
 
-cd app
+& support\scripts\publish_windows_app.ps1 -Platform $Platform
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build windows
-
-Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath LocalSend-XXX-windows-x86-64.zip
-
-cd ..
+Compress-Archive -Path "windows/publish/$($Platform.ToLowerInvariant())/*" -DestinationPath "LocalSend-XXX-windows-$(if ($Platform -eq 'x64') { 'x86-64' } else { 'arm-64' }).zip" -Force
 
 Write-Output 'Generated Windows zip!'

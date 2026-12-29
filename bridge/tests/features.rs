@@ -64,10 +64,17 @@ async fn cable(target: u16, limit: u64) -> (u16, Arc<AtomicU64>) {
     (port, total)
 }
 
-async fn through_cable(sender: &mut Peer, receiver: &Peer, limit: u64) -> Arc<AtomicU64> {
+async fn through_cable(sender: &mut Peer, receiver: &mut Peer, limit: u64) -> Arc<AtomicU64> {
     // Otherwise the devices also find the direct way to each other.
     assert_eq!(receiver.settings.visibility, Visibility::Favorites);
     receiver.send(known(sender, |it| (it.favorite, it.address) = (true, None)));
+    // Before that, the receiver does not answer.
+    receiver
+        .wait(|event| match event {
+            Event::KnownDevices { devices } => (!devices.is_empty()).then_some(()),
+            _ => None,
+        })
+        .await;
     let (port, total) = cable(receiver.settings.port, limit).await;
     let address = Address {
         host: "127.0.0.1".to_string(),
@@ -86,7 +93,7 @@ async fn continues_after_the_connection_broke() {
     const SIZE: usize = 40_000_000;
     let mut sender = Peer::start("resume-from", |it| it.create_checksums = true).await;
     let mut receiver = Peer::start("resume-to", |it| it.visibility = Visibility::Favorites).await;
-    let total = through_cable(&mut sender, &receiver, 25_000_000).await;
+    let total = through_cable(&mut sender, &mut receiver, 25_000_000).await;
     let content: Vec<u8> = (0..SIZE).map(|it| (it % 251) as u8).collect();
     let files = [
         sender.write("a.txt", b"first"),
@@ -130,7 +137,7 @@ async fn continues_after_the_connection_broke() {
 async fn a_changed_file_starts_over() {
     let mut sender = Peer::start("changed-from", |_| {}).await;
     let mut receiver = Peer::start("changed-to", |it| it.visibility = Visibility::Favorites).await;
-    through_cable(&mut sender, &receiver, 10_000_000).await;
+    through_cable(&mut sender, &mut receiver, 10_000_000).await;
     let path = sender.write("large.bin", &vec![1; 20_000_000]);
     let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
     sender.offer(&receiver.fingerprint, vec![Item::Path(path.clone())]);
@@ -160,7 +167,7 @@ async fn a_changed_file_starts_over() {
 async fn cancelling_an_interrupted_transfer_leaves_nothing() {
     let mut sender = Peer::start("give-up-from", |_| {}).await;
     let mut receiver = Peer::start("give-up-to", |it| it.visibility = Visibility::Favorites).await;
-    through_cable(&mut sender, &receiver, 10_000_000).await;
+    through_cable(&mut sender, &mut receiver, 10_000_000).await;
     let path = sender.write("large.bin", &vec![1; 20_000_000]);
     sender.offer(&receiver.fingerprint, vec![Item::Path(path)]);
     let (id, files, ..) = receiver.request().await;
@@ -202,7 +209,7 @@ async fn works_with_the_original_app_in_both_directions() {
         (it.compatibility, it.visibility) = (true, Visibility::Favorites);
     })
     .await;
-    through_cable(&mut sender, &receiver, 10_000_000).await;
+    through_cable(&mut sender, &mut receiver, 10_000_000).await;
     let path = sender.write("large.bin", &vec![1; 20_000_000]);
     sender.offer(&receiver.fingerprint, vec![Item::Path(path)]);
     let (id, files, ..) = receiver.request().await;

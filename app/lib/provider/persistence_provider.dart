@@ -1,8 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
@@ -13,10 +11,8 @@ import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
 import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/native/autostart_helper.dart';
-import 'package:localsend_app/util/native/context_menu_helper.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/security_helper.dart';
-import 'package:localsend_app/util/shared_preferences/shared_preferences_file.dart';
 import 'package:localsend_app/util/shared_preferences/shared_preferences_portable.dart';
 import 'package:localsend_app/util/ui/animations_status.dart';
 import 'package:localsend_isolates/constants.dart';
@@ -31,16 +27,6 @@ import 'package:uuid/uuid.dart';
 part 'persistence_provider_migrations.dart';
 
 final _logger = Logger('PersistenceService');
-
-String get _windowsFile {
-  final appData = Platform.environment['APPDATA'];
-  return '$appData\\LocalSend\\settings.json';
-}
-
-String get _windowsLegacyFile {
-  final appData = Platform.environment['APPDATA'];
-  return '$appData\\org.localsend\\localsend_app\\shared_preferences.json';
-}
 
 // Version of the storage
 const _version = 'ls_version';
@@ -111,51 +97,29 @@ class PersistenceService {
   static Future<PersistenceService> initialize({
     required bool supportsDynamicColors,
   }) async {
-    SharedPreferences prefs;
-
     final portableStore = SharedPreferencesPortable();
-    bool usingLegacyStore = false;
-    if (checkPlatform(const [TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.macOS]) && portableStore.exists()) {
+    if (checkPlatform(const [TargetPlatform.linux, TargetPlatform.macOS]) && portableStore.exists()) {
       _logger.info('Using portable settings.');
       SharedPreferencesStorePlatform.instance = portableStore;
-    } else if (defaultTargetPlatform == TargetPlatform.windows) {
-      final legacyStore = SharedPreferencesFile(filePath: _windowsLegacyFile);
-      if (legacyStore.exists()) {
-        _logger.info('Using legacy settings. Will migrate in the next step.');
-        SharedPreferencesStorePlatform.instance = legacyStore;
-        usingLegacyStore = true;
-      } else {
-        SharedPreferencesStorePlatform.instance = SharedPreferencesFile(filePath: _windowsFile);
-      }
     }
 
     final bool isFirstAppStart;
     final existingPrefs = await SharedPreferencesStorePlatform.instance.getAll();
     final existingVersion = existingPrefs['flutter.$_version'] as int?;
     _logger.info('Existing version: $existingVersion');
-    isFirstAppStart = existingVersion == null && !usingLegacyStore && !existingPrefs.keys.any((key) => key.startsWith('flutter.ls_'));
+    isFirstAppStart = existingVersion == null && !existingPrefs.keys.any((key) => key.startsWith('flutter.ls_'));
     if (isFirstAppStart) {
       await SharedPreferencesStorePlatform.instance.setValue('Int', 'flutter.$_version', _latestVersion);
     } else {
       // Unversioned profiles in the current store may already contain string modes.
       // Only apply the repair migration; older migrations would replace those modes.
-      final fromVersion = existingVersion ?? (usingLegacyStore ? 1 : 3);
+      final fromVersion = existingVersion ?? 3;
       if (fromVersion < _latestVersion) {
         await _runMigrations(fromVersion);
       }
     }
 
-    try {
-      prefs = await SharedPreferences.getInstance();
-    } catch (e) {
-      if (checkPlatform([TargetPlatform.windows])) {
-        _logger.info('Could not initialize SharedPreferences, trying to delete corrupted settings file', e);
-        File(_windowsFile).deleteSync();
-        prefs = await SharedPreferences.getInstance();
-      } else {
-        throw Exception('Could not initialize SharedPreferences');
-      }
-    }
+    final prefs = await SharedPreferences.getInstance();
 
     // Locale configuration upon persistence initialisation to prevent unlocalised Alias generation
     final persistedLocale = prefs.getString(_localeKey);
@@ -196,7 +160,7 @@ class PersistenceService {
       }
     }
 
-    // migrate legacy auto start settings (current implementation is stateless and relies on the Windows registry / file system)
+    // migrate legacy auto start settings (current implementation is stateless and relies on the system)
     const launchAtStartupLegacyKey = 'ls_launch_at_startup';
     const launchMinimizedLegacyKey = 'ls_auto_start_launch_minimized';
     if (prefs.getBool(launchAtStartupLegacyKey) == true) {

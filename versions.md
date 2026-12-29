@@ -17,3 +17,10 @@
 - Send from the Share menu, Shortcuts, widgets, Control Center and the menu bar icon.
 - Available in English, Dutch, French, German and Spanish.
 - New versions are installed from GitHub. Change this in **Settings > Updates**.
+
+### Windows
+
+- First release of the native Windows app, for x64 and ARM64.
+- Send from **Send to** in Explorer, the tray icon, the jump list and the command line.
+- Follows the language of Windows, or choose English, Dutch, French, German or Spanish in **Settings > General**.
+- New versions are installed from GitHub. Change this in **Settings > Updates**.

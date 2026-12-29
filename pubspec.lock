@@ -1217,14 +1217,13 @@ packages:
     source: hosted
     version: "4.4.0"
   permission_handler_windows:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "."
-      ref: "2dadd8afbf81e0e3e4791d7144e689555e58f649"
-      resolved-ref: "2dadd8afbf81e0e3e4791d7144e689555e58f649"
-      url: "https://github.com/localsend/permission_handler_windows_noop.git"
-    source: git
-    version: "0.1.2"
+      name: permission_handler_windows
+      sha256: "210031f00c32d61038fb4175d82dd874a426bfbae2c2af774bd4e5abb5cac755"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.4"
   petitparser:
     dependency: transitive
     description:
@@ -1997,14 +1996,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.5.2"
-  windows_taskbar:
-    dependency: transitive
-    description:
-      name: windows_taskbar
-      sha256: "204edfdb280a7053febdf50fc9b49b3c007255bd8a83c082d10c174ec6548f33"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.2"
   xdg_directories:
     dependency: transitive
     description:

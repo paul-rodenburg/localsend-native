@@ -53,6 +53,7 @@ struct ReceiveView: View {
             VStack(spacing: 3) {
                 Text(preferences.displayName).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.6)
                 Text(readiness(online)).foregroundStyle(.secondary)
+                if model.status?.encryption == false { Text("Encryption is off.").foregroundStyle(.orange) }
             }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)

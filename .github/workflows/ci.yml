@@ -91,6 +91,25 @@ jobs:
       - name: Check (plugin crate, CLI)
         run: cargo check --package rust_lib_localsend_app --package localsend-cli
 
+  windows-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: x64
+          - runner: windows-11-arm
+            platform: ARM64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: cargo test --locked -p localsend-bridge -- --test-threads=1
+      - run: dotnet build windows/LocalSend.slnx -p:Platform=${{ matrix.platform }}
+      - run: dotnet test windows/LocalSend.Tests --no-build -p:Platform=${{ matrix.platform }}
+
   packaging:
     runs-on: ubuntu-latest
 
@@ -136,7 +155,10 @@ jobs:
 
       - name: Compare pubspec, Inno Setup, CLI, MSIX helper and AppImage versions
         run: |
-          if [ "$pubspec_version" != "$inno_version" ] || [ "$pubspec_version" != "$cli_version" ] || [ "$pubspec_version.0" != "$msix_version" ] || [ "$pubspec_version" != "$appimage_x86_64_version" ] || [ "$pubspec_version" != "$appimage_arm_64_version" ]; then
+          native=$(awk '/^## [0-9]/ {print $2;exit}' versions.md)
+          if [[ "$native" =~ ^[0-9]+\.[0-9]+$ ]]; then native="$native.0"; fi
+          windows=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' windows/Directory.Build.props)
+          if [ "$native" != "$windows" ] || [ "$native" != "$inno_version" ] || [ "$pubspec_version" != "$cli_version" ] || [ "$native.0" != "$msix_version" ] || [ "$pubspec_version" != "$appimage_x86_64_version" ] || [ "$pubspec_version" != "$appimage_arm_64_version" ]; then
             echo "Version mismatch detected!"
             exit 1
           else
@@ -149,7 +171,7 @@ jobs:
       # The vendored cargokit LICENSE is third-party and deliberately not checked.
       - name: Compare copyright strings
         run: |
-          APP_COPYRIGHT=$(grep -o 'Copyright (C) [^"]*' app/windows/runner/Runner.rc)
+          APP_COPYRIGHT=$(grep -o 'Copyright (C) [^<]*' windows/LocalSend/LocalSend.csproj)
           CLI_COPYRIGHT=$(grep -o 'Copyright (C) [^"]*' cli/build.rs)
           APP_YEAR=$(echo "$APP_COPYRIGHT" | grep -o '[0-9]\{4\}' | tail -1)
           ROOT_LICENSE_YEAR=$(grep -o 'Copyright [0-9][0-9-]* Tien Nam Do' LICENSE | grep -o '[0-9]\{4\}' | tail -1)

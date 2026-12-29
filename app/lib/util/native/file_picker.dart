@@ -302,7 +302,7 @@ Future<void> _pickClipboard(BuildContext context, Ref ref) async {
     Uint8List currImage = image;
     String imageType = determineImageType(image);
 
-    // On Windows, Pasteboard read image from clipboard as BMP which is large and inefficient. Attempt to convert to PNG
+    // Convert large clipboard bitmaps to PNG when possible.
     if (imageType == 'bmp') {
       try {
         final pngImage = await convertBmpToPng(image);

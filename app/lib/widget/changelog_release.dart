@@ -68,7 +68,6 @@ class ChangelogReleaseBody extends StatelessWidget {
     final codeStyle = TextStyle(
       fontFamily: switch (theme.platform) {
         TargetPlatform.iOS || TargetPlatform.macOS => 'Menlo',
-        TargetPlatform.windows => 'Consolas',
         _ => 'monospace',
       },
     );

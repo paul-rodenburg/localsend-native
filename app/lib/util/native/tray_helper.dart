@@ -23,9 +23,7 @@ Future<void> initTray() async {
     return;
   }
   try {
-    if (checkPlatform([TargetPlatform.windows])) {
-      await tm.trayManager.setIcon(Assets.img.logo);
-    } else if (checkPlatform([TargetPlatform.macOS])) {
+    if (checkPlatform([TargetPlatform.macOS])) {
       // The menu bar icon will created in AppDelegate.swift
       return;
     } else if (checkPlatform([TargetPlatform.linux])) {
@@ -54,7 +52,7 @@ Future<void> initTray() async {
       ),
       tm.MenuItem(
         key: TrayEntry.close.name,
-        label: defaultTargetPlatform == TargetPlatform.windows ? t.tray.closeWindows : t.tray.close,
+        label: t.tray.close,
       ),
     ];
     await tm.trayManager.setContextMenu(tm.Menu(items: items));
@@ -71,8 +69,6 @@ Future<void> initTray() async {
 Future<void> hideToTray() async {
   await windowManager.hide();
   if (checkPlatform([TargetPlatform.macOS])) {
-    // This will crash on Windows
-    // https://github.com/localsend/localsend/issues/32
     await windowManager.setSkipTaskbar(true);
   }
 
@@ -88,8 +84,6 @@ Future<void> showFromTray() async {
   await windowManager.show();
   await windowManager.focus();
   if (checkPlatform([TargetPlatform.macOS])) {
-    // This will crash on Windows
-    // https://github.com/localsend/localsend/issues/32
     await windowManager.setSkipTaskbar(false);
   }
 

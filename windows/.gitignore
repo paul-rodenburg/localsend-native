@@ -1,0 +1,6 @@
+*.user
+.vs/
+bin/
+obj/
+publish/
+localsend_msix_helper.msix

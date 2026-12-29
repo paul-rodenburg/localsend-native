@@ -30,15 +30,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
 
   // https://github.com/localsend/localsend/issues/52
   final String? fontFamily;
-  if (checkPlatform([TargetPlatform.windows])) {
-    fontFamily = switch (LocaleSettings.currentLocale) {
-      AppLocale.ja => 'Yu Gothic UI',
-      AppLocale.ko => 'Malgun Gothic',
-      AppLocale.zhCn => 'Microsoft YaHei UI',
-      AppLocale.zhHk || AppLocale.zhTw => 'Microsoft JhengHei UI',
-      _ => 'Segoe UI Variable Display',
-    };
-  } else if (checkPlatform([TargetPlatform.linux])) {
+  if (checkPlatform([TargetPlatform.linux])) {
     fontFamily = switch (LocaleSettings.currentLocale) {
       AppLocale.ja => 'Noto Sans CJK JP',
       AppLocale.ko => 'Noto Sans CJK KR',

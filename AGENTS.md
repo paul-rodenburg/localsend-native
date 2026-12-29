@@ -136,7 +136,7 @@ One socket is bound per interface IPv4 address (`SO_REUSEPORT`/`SO_REUSEADDR` + 
 
 ### Native apps
 
-New behavior of the native apps belongs in `bridge/`, so that macOS and Windows both get it. An app only draws the interface and does what needs its system. After a protocol change, update `bridge/messages.json` (`UPDATE_MESSAGES=1 cargo test -p localsend-bridge --test messages`), `macos/Sources/Engine.swift` and `bridge/FEATURES.md`.
+New behavior of the native apps belongs in `bridge/`, so that macOS and Windows both get it. An app only draws the interface and does what needs its system. Both apps have the same pages, buttons, options and texts. `cargo run -p localsend-bridge --bin localsend-tools -- parity` lists what only one of them has, and CI fails on it: build it in the other app or give the reason in `bridge/parity.json`. See "Keeping both apps the same" in `bridge/FEATURES.md`. After a protocol change, update `bridge/messages.json` (`UPDATE_MESSAGES=1 cargo test -p localsend-bridge --test messages`), `macos/Sources/Engine.swift` and `bridge/FEATURES.md`.
 Sending and receiving must keep working with the original app: anything beyond protocol v2 goes below `/api/localsend/native/v1/`, only after `hello`, and stops with the `compatibility` setting.
 
 ### i18n

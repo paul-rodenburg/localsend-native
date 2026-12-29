@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:localsend_app/util/native/macos_channel.dart';
 import 'package:logging/logging.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:win32_registry/win32_registry.dart';
 
 const startHiddenFlag = '--hidden';
 
@@ -36,14 +35,6 @@ Terminal=false
         await setLaunchAtLogin(true);
         await setLaunchAtLoginMinimized(startHidden);
         return true;
-      case TargetPlatform.windows:
-        _getWindowsRegistryKey().createValue(
-          RegistryValue.string(
-            _windowsRegistryKeyValue,
-            '"${Platform.resolvedExecutable}"${startHidden ? ' $startHiddenFlag' : ''}',
-          ),
-        );
-        return true;
       default:
         return false;
     }
@@ -66,9 +57,6 @@ Future<bool> disableAutoStart() async {
       case TargetPlatform.macOS:
         await setLaunchAtLogin(false);
         break;
-      case TargetPlatform.windows:
-        _getWindowsRegistryKey().deleteValue(_windowsRegistryKeyValue);
-        break;
       default:
         break;
     }
@@ -86,8 +74,6 @@ Future<bool> isAutoStartEnabled() async {
       return File(_getLinuxFilePath(packageInfo.packageName)).existsSync();
     case TargetPlatform.macOS:
       return await getLaunchAtLogin();
-    case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(Platform.resolvedExecutable) ?? false;
     default:
       return false;
   }
@@ -104,21 +90,9 @@ Future<bool> isAutoStartHidden() async {
       return file.readAsStringSync().contains(startHiddenFlag);
     case TargetPlatform.macOS:
       return await getLaunchAtLoginMinimized();
-    case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(startHiddenFlag) ?? false;
     default:
       return false;
   }
-}
-
-const _windowsRegistryKeyValue = 'LocalSend';
-
-RegistryKey _getWindowsRegistryKey() {
-  return Registry.openPath(
-    RegistryHive.currentUser,
-    path: r'Software\Microsoft\Windows\CurrentVersion\Run',
-    desiredAccessRights: AccessRights.allAccess,
-  );
 }
 
 String _getLinuxFilePath(String appName) {

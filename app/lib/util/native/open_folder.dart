@@ -18,13 +18,7 @@ Future<void> openFolder({
     return;
   }
 
-  if (fileName != null && checkPlatform([TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.macOS])) {
-    // open folder and select file
-
-    if (defaultTargetPlatform == TargetPlatform.windows) {
-      folderPath = folderPath.replaceAll('/', '\\');
-    }
-
+  if (fileName != null && checkPlatform([TargetPlatform.linux, TargetPlatform.macOS])) {
     final result = await _showInFileManager(folderPath: folderPath, fileName: fileName);
     _logger.info('Open folder result: $result, path: $folderPath, file: $fileName');
     if (result) {
@@ -44,7 +38,7 @@ Future<void> openFolder({
 /// Opens [folderPath] in the platform's file manager with [fileName] selected.
 /// Arguments are passed as a list (no shell), so file names received from remote devices cannot inject commands.
 Future<bool> _showInFileManager({required String folderPath, required String fileName}) async {
-  final separator = defaultTargetPlatform == TargetPlatform.windows ? '\\' : '/';
+  const separator = '/';
   final filePath = folderPath.endsWith(separator) ? '$folderPath$fileName' : '$folderPath$separator$fileName';
   if (!File(filePath).existsSync()) {
     return false;
@@ -55,10 +49,6 @@ Future<bool> _showInFileManager({required String folderPath, required String fil
       case TargetPlatform.macOS:
         final result = await Process.run('open', ['-R', filePath]);
         return result.exitCode == 0;
-      case TargetPlatform.windows:
-        // explorer.exe exit codes are meaningless (it usually returns 1 even on success)
-        await Process.run('explorer.exe', ['/select,', filePath]);
-        return true;
       case TargetPlatform.linux:
         final result = await Process.run('dbus-send', [
           '--session',

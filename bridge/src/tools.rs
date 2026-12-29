@@ -6,6 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod parity;
+
 type Table = BTreeMap<String, String>;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -21,7 +23,9 @@ const USAGE: &str = "Usage:
   localsend-tools lproj FOLDER FILE...
       Writes the languages for macOS, for the texts in the .stringsdata files.
   localsend-tools reuse
-      Fills gaps with translations of the Flutter app that have the same English text.";
+      Fills gaps with translations of the Flutter app that have the same English text.
+  localsend-tools parity
+      Lists what only one of the native apps has, except for bridge/parity.json.";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -405,6 +409,13 @@ fn run(arguments: &[String]) -> Result<()> {
         ["texts", files @ ..] => check_texts(false, &owned(files))?,
         ["lproj", folder, files @ ..] => lproj(folder, &owned(files))?,
         ["reuse"] => reuse()?,
+        ["parity"] => {
+            let found = parity::differences(&root())?;
+            if !found.is_empty() {
+                return Err(found.join("\n").into());
+            }
+            println!("Both apps have the same features.");
+        }
         _ => return Err(USAGE.into()),
     }
     Ok(())

@@ -250,23 +250,7 @@ flutter build macos
 
 ### Windows
 
-**传统方式**
-
-```bash
-flutter build windows
-```
-
-**本地 MSIX 应用**
-
-```bash
-flutter pub run msix:create
-```
-
-**商店就绪版**
-
-```bash
-flutter pub run msix:create --store
-```
+[WinUI 3](../../windows/) · [README](../../README.md#windows)
 
 ### Linux
 

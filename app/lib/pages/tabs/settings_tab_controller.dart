@@ -8,7 +8,6 @@ import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/autostart_helper.dart';
-import 'package:localsend_app/util/native/context_menu_helper.dart';
 import 'package:localsend_app/util/native/software_rendering_helper.dart';
 import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:localsend_app/util/ui/snackbar.dart';
@@ -74,7 +73,6 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
       colorModes: _supportsDynamicColors ? ColorMode.values : ColorMode.values.where((e) => e != ColorMode.system).toList(),
       autoStart: false,
       autoStartLaunchHidden: false,
-      showInContextMenu: false,
       softwareRendering: false,
       onChangeTheme: (context, theme) async {
         await _settingsService.setTheme(theme);
@@ -121,17 +119,6 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
           if (success) {
             redux.dispatch(_SetAutoStartLaunchHiddenAction(!state.autoStartLaunchHidden));
           }
-        }
-      },
-      onToggleShowInContextMenu: (context) async {
-        final bool success;
-        if (state.showInContextMenu) {
-          success = await disableContextMenu();
-        } else {
-          success = await enableContextMenu();
-        }
-        if (success) {
-          redux.dispatch(_SetShowInContextMenuAction(!state.showInContextMenu));
         }
       },
       onToggleSoftwareRendering: (context) async {
@@ -195,12 +182,10 @@ class _SettingsTabInitAction extends AsyncReduxAction<SettingsTabController, Set
     dispatch(_SettingsTabWatchAction());
     final autoStartEnabled = await isAutoStartEnabled();
     final autoStartHidden = await isAutoStartHidden();
-    final showInContextMenu = await isContextMenuEnabled();
     final softwareRendering = await isSoftwareRenderingEnabled();
     return state.copyWith(
       autoStart: autoStartEnabled,
       autoStartLaunchHidden: autoStartHidden,
-      showInContextMenu: showInContextMenu,
       softwareRendering: softwareRendering,
     );
   }
@@ -247,17 +232,6 @@ class _SetAutoStartLaunchHiddenAction extends ReduxAction<SettingsTabController,
   @override
   SettingsTabVm reduce() {
     return state.copyWith(autoStartLaunchHidden: enabled);
-  }
-}
-
-class _SetShowInContextMenuAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
-  final bool enabled;
-
-  _SetShowInContextMenuAction(this.enabled);
-
-  @override
-  SettingsTabVm reduce() {
-    return state.copyWith(showInContextMenu: enabled);
   }
 }
 

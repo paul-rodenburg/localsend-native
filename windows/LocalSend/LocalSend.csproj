@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' != 'ARM64'">win-x64</RuntimeIdentifier>
+    <!-- The installer, the shortcuts and the firewall rules of existing installations refer to this name. -->
+    <AssemblyName>localsend_app</AssemblyName>
+    <RootNamespace>LocalSend</RootNamespace>
+    <Product>LocalSend</Product>
+    <AssemblyTitle>LocalSend</AssemblyTitle>
+    <Company>Paul Rodenburg</Company>
+    <Copyright>Copyright (C) 2022-2026 Tien Nam Do</Copyright>
+    <BuildNumber>67</BuildNumber>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWinUI>true</UseWinUI>
+    <SelfContained>true</SelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <!-- Windows reads the icons of the share target from this file as well, which requires the name of the package in
+         support/build/msix/content/AppxManifest.xml. WinUI looks for the same file, so there cannot be two of them. -->
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
+    <ProjectPriIndexName>LocalSend.App</ProjectPriIndexName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>$(RepoRoot)app\assets\img\logo.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Only matter for trimming and ahead-of-time compilation, which this app does not use. -->
+    <NoWarn>$(NoWarn);CsWinRT1028;CsWinRT1030;CsWinRT1032</NoWarn>
+    <!-- The app has its own translations. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Not the whole Microsoft.WindowsAppSDK, which adds more than 100 MB for machine learning. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4948" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <ProjectReference Include="..\LocalSend.Core\LocalSend.Core.csproj" />
+    <AssemblyMetadata Include="BuildNumber" Value="$(BuildNumber)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\Licenses.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RepoRoot)app\assets\img\logo.ico" Link="Assets\logo.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RepoRoot)app\assets\img\logo-512-white.png" Link="Assets\logo-512-white.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RepoRoot)support\build\msix\content\Images\*.png" Link="Images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The unpackaged .NET publish can omit resources present in the WinUI build output. -->
+  <Target Name="PublishWinUIResources" AfterTargets="Publish">
+    <ItemGroup>
+      <WinUIResource Include="$(TargetDir)$(ProjectPriFileName);$(TargetDir)*.xbf" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WinUIResource)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

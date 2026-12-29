@@ -1,0 +1,342 @@
+{
+  "same": [
+    [
+      "Show in Finder",
+      "Show in Folder"
+    ],
+    [
+      "Check for Updates",
+      "Check for updates"
+    ],
+    [
+      "Checking GitHub…",
+      "Checking for updates…"
+    ],
+    [
+      "Checks GitHub when LocalSend starts and downloads new versions. They are installed when you restart the app.",
+      "Check for and download updates at startup. Restart when ready to install."
+    ],
+    [
+      "Download Update",
+      "Download update"
+    ],
+    [
+      "Downloading the update…",
+      "Downloading update · {0}"
+    ],
+    [
+      "Update Ready",
+      "Update ready"
+    ],
+    [
+      "Restart and Update",
+      "Restart now"
+    ],
+    [
+      "Version {0} is ready to install.",
+      "Update ready · {0}"
+    ],
+    [
+      "Version {0} is available on GitHub.",
+      "Update to {0}"
+    ],
+    [
+      "Version {0} has been downloaded.",
+      "Update downloaded."
+    ],
+    [
+      "Version",
+      "Version {0}"
+    ],
+    [
+      "The update can be installed when the transfer is done.",
+      "Finish the transfer before updating."
+    ],
+    [
+      "GitHub Releases could not be read.",
+      "Couldn’t check GitHub Releases. Check your connection or try again later."
+    ],
+    [
+      "There is no macOS release on GitHub yet.",
+      "No Windows updates have been published on GitHub yet."
+    ],
+    [
+      "There are no release notes for this version.",
+      "No release notes were provided."
+    ],
+    [
+      "There are no earlier versions on GitHub.",
+      "No earlier versions were found on GitHub."
+    ],
+    [
+      "Prereleases",
+      "Include prereleases"
+    ],
+    [
+      "Get early versions. They can be less stable.",
+      "Get early versions from GitHub. They can be less stable."
+    ],
+    [
+      "Open on GitHub",
+      "View on GitHub"
+    ],
+    [
+      "To go back, download this version and replace LocalSend in Applications. Turn off automatic updates to stay on it.",
+      "LocalSend downloads this version and restarts. Automatic updates are turned off so it stays installed. Settings and features added later may be unavailable."
+    ],
+    [
+      "Add photos and videos to Photos",
+      "Copy received photos and videos to Pictures and Videos"
+    ],
+    [
+      "Backups of the Windows app work, too.",
+      "Backups of the app for macOS work, too."
+    ],
+    [
+      "Include ⌘ or ⌃ in the shortcut, or use a function key.",
+      "Include Ctrl or Alt in the shortcut, or use a function key."
+    ],
+    [
+      "Some files were moved or deleted, or macOS no longer allows access to them.",
+      "Some files were moved or deleted."
+    ],
+    [
+      "On",
+      "Link active"
+    ],
+    [
+      "installed",
+      "Installed"
+    ],
+    [
+      "Same as macOS",
+      "Same as Windows"
+    ],
+    [
+      "Choose how LocalSend works with macOS.",
+      "Choose how LocalSend works with Windows."
+    ],
+    [
+      "Follows the name in System Settings.",
+      "Follows the name in the settings of Windows."
+    ]
+  ],
+  "only": [
+    {
+      "feature": "Finder tags",
+      "platform": "macOS",
+      "reason": "Windows has no tags for files.",
+      "texts": [
+        "Add the sender as a Finder tag",
+        "Finds everything from one device, also in Spotlight."
+      ]
+    },
+    {
+      "feature": "Quick Look",
+      "platform": "macOS",
+      "reason": "Windows has no system preview that apps can open. Files can be opened instead.",
+      "texts": [
+        "Quick Look",
+        "Preview",
+        "Preview the selected file"
+      ]
+    },
+    {
+      "feature": "Permission for the photo library",
+      "platform": "macOS",
+      "reason": "Windows copies the files to folders, which needs no permission.",
+      "texts": [
+        "Allow LocalSend to add photos in System Settings > Privacy & Security > Photos.",
+        "{0} could not be added to Photos. {1}"
+      ]
+    },
+    {
+      "feature": "Widgets",
+      "platform": "macOS",
+      "reason": "Windows widgets need a package from the Microsoft Store. The jump list and the tray menu have the same shortcuts.",
+      "texts": [
+        "Favorite Devices",
+        "Make a device a favorite in LocalSend.",
+        "Nearby",
+        "Opens LocalSend to send files, also to one favorite.",
+        "Send files to a favorite with one click.",
+        "Send with LocalSend"
+      ]
+    },
+    {
+      "feature": "Actions for Shortcuts and Siri",
+      "platform": "macOS",
+      "reason": "Windows has no such system. The command line can select files and text.",
+      "texts": [
+        "Send Files",
+        "Send Text",
+        "Sends a message or a link to a nearby device.",
+        "Sends files to a nearby device. A favorite that is away gets them later.",
+        "Set Visibility",
+        "Visible to",
+        "Chooses who can find this Mac. A Focus or a time of day can do this in Shortcuts.",
+        "Text",
+        "There is nothing to send.",
+        "{0} is not nearby. Make it a favorite to send when it is back."
+      ]
+    },
+    {
+      "feature": "Share menu setting",
+      "platform": "macOS",
+      "reason": "Windows shows apps in its share window without a setting. Send To has one there.",
+      "texts": [
+        "Share menu",
+        "Turn LocalSend on once to send from Finder, Photos and Safari."
+      ]
+    },
+    {
+      "feature": "Menu bar icon",
+      "platform": "macOS",
+      "reason": "The tray icon of Windows is hidden by the taskbar settings, and cannot receive files.",
+      "texts": [
+        "Show in the menu bar",
+        "You can drop files on the icon.",
+        "Choose in LocalSend…",
+        "LocalSend waits in the menu bar and the Dock."
+      ]
+    },
+    {
+      "feature": "Links to System Settings",
+      "platform": "macOS",
+      "reason": "macOS protects folders, the camera and login items. The Windows app reports the error of the system.",
+      "texts": [
+        "Open System Settings…",
+        "Open at login could not be changed",
+        "No camera is available. Allow it in System Settings > Privacy & Security > Camera, or paste the code.",
+        "The settings were restored. Choose these folders again, because macOS protects them: {0}"
+      ]
+    },
+    {
+      "feature": "History of the settings window",
+      "platform": "macOS",
+      "reason": "The title of a page leads back on Windows, as in the settings of the system.",
+      "texts": [
+        "Back",
+        "Forward"
+      ]
+    },
+    {
+      "feature": "Language of the system",
+      "platform": "macOS",
+      "reason": "Windows changes the language at once and calls this choice System.",
+      "texts": [
+        "The language changes when LocalSend starts again."
+      ]
+    },
+    {
+      "feature": "Texts of the open panel",
+      "platform": "macOS",
+      "reason": "The file dialog of Windows has no message.",
+      "texts": [
+        "Change",
+        "Choose",
+        "Choose files or folders to send to {0}.",
+        "Choose files or folders to send."
+      ]
+    },
+    {
+      "feature": "Toolbar and labels",
+      "platform": "macOS",
+      "reason": "Windows has the same command with a longer text, or reads the title of the row to screen readers.",
+      "texts": [
+        "Add Files",
+        "New Message",
+        "Search",
+        "More",
+        "Reset Statistics",
+        "Shortcut",
+        "Speed",
+        "Time",
+        "View…",
+        "Paste"
+      ]
+    },
+    {
+      "feature": "Updates of the Mac app",
+      "platform": "macOS",
+      "reason": "Windows installs updates with Velopack, which has other steps.",
+      "texts": [
+        "Check GitHub for a newer version.",
+        "Check for Updates…",
+        "Earlier Versions",
+        "Installing the update…",
+        "LocalSend {0}",
+        "Open the update settings",
+        "Prepare Update",
+        "The latest release is {0}. This development build cannot install it.",
+        "The update was installed.",
+        "This is a development build. It cannot install updates.",
+        "Update Available",
+        "Verifying the update…",
+        "Version {0} will be installed when you quit.",
+        "available"
+      ]
+    },
+    {
+      "feature": "Look of the window",
+      "platform": "Windows",
+      "reason": "The user already had these choices in the first app for Windows. macOS has system settings for them.",
+      "texts": [
+        "Always on top",
+        "Animations",
+        "Remember window position",
+        "Color",
+        "Custom"
+      ]
+    },
+    {
+      "feature": "Restoring an earlier version",
+      "platform": "Windows",
+      "reason": "The Mac app cannot replace itself with an older version. It shows the download.",
+      "texts": [
+        "Choose version…",
+        "Go back to a version published on GitHub.",
+        "Could not restore an earlier version.",
+        "Couldn’t get the versions from GitHub. Check your internet connection and try again.",
+        "Couldn’t get this version from GitHub. Check your internet connection and try again.",
+        "No compatible earlier stable release was found.",
+        "This version can’t be restored from the app. Download its installer from GitHub.",
+        "Version {0} did not start correctly. Download and restore an earlier version?",
+        "Version {0} is ready to restore",
+        "Stopped",
+        "Later"
+      ]
+    },
+    {
+      "feature": "Updates of the Windows app",
+      "platform": "Windows",
+      "reason": "Velopack has other steps and errors than the updates of the Mac app.",
+      "texts": [
+        "Checked {0}.",
+        "Couldn’t check for or install updates.",
+        "Couldn’t download the update. Check your connection and free disk space, then try again.",
+        "Install LocalSend using the Velopack installer to enable updates.",
+        "Restarting clears the selection. Your files stay intact.",
+        "You’re up to date."
+      ]
+    },
+    {
+      "feature": "License notices",
+      "platform": "Windows",
+      "reason": "The page lists the libraries of the Windows app. The Mac app has the license of Sparkle in its resources.",
+      "texts": [
+        "License Notices",
+        "Original LocalSend by Tien Nam Do and contributors",
+        "Published by {0}"
+      ]
+    },
+    {
+      "feature": "Search field of the settings",
+      "platform": "Windows",
+      "reason": "macOS labels its search field itself.",
+      "texts": [
+        "Search settings"
+      ]
+    }
+  ]
+}

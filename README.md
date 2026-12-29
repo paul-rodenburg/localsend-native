@@ -126,7 +126,21 @@ The [macOS guide](macos/README.md) explains the structure, the tests and how to 
 
 ### Windows
 
-The source of the WinUI 3 app is not in this repository yet. It can use the same [bridge](bridge/README.md) as the macOS app, and the [feature list](bridge/FEATURES.md) shows what is needed to match it.
+The [WinUI 3 app](windows/) uses the same [Rust bridge](bridge/README.md), translations and release notes as macOS. Install .NET 10 SDK, Rust with the MSVC toolchain and Visual Studio C++ build tools with a Windows SDK. Run these commands from the repository root in PowerShell.
+
+```powershell
+dotnet build windows/LocalSend.slnx -p:Platform=x64
+dotnet test windows/LocalSend.Tests -p:Platform=x64
+dotnet run --project windows/LocalSend -p:Platform=x64
+```
+
+The build compiles and copies `localsend_bridge.dll`. For ARM64 use `Platform=ARM64`. That needs clang, for example from `winget install LLVM.LLVM`, and on an x64 PC also `rustup target add aarch64-pc-windows-msvc`. For a Velopack release run `.\build.ps1`. The script puts the installers, portable ZIPs and update feeds for x64 and ARM64 in `releases\<version>`. Upload all of these files to the GitHub release. Use `-Platform x64` to build only one. The version in `windows/Directory.Build.props` follows the first heading of `versions.md`, padded to three components. The signed Inno workflow additionally registers the Windows share target.
+
+The signed Windows workflows read `WINDOWS_SIGNING_ACCOUNT` and `WINDOWS_SIGNING_PROFILE` from the GitHub `packaging` environment. The share-target manifests use `CN=Paul Rodenburg`. Keep both manifests in sync with the certificate subject.
+
+Windows preferences are in `%APPDATA%\LocalSend\windows.json`. The engine keeps its data in the adjacent `Native` folder. The Velopack ZIP uses its own portable profile. For other portable builds put an empty JSON object in `windows.json` beside the executable or beside Velopack’s `Update.exe`. Older `settings.json` files are left untouched.
+
+Pass files, folders, `--text "message"` or a [native link](bridge/FEATURES.md) to the executable. Use `--hidden` to start in the tray.
 
 ## Command line
 
@@ -154,4 +168,4 @@ Report bugs and ideas for the native apps in the [issues of this repository](htt
 
 ## Credits
 
-LocalSend is made by [Tien Nam Do and its contributors](https://github.com/localsend/localsend/graphs/contributors). It is available under the [Apache License 2.0](LICENSE), as are the apps in this repository.
+Paul Rodenburg publishes the native Windows app. LocalSend is made by [Tien Nam Do and its contributors](https://github.com/localsend/localsend/graphs/contributors). It is available under the [Apache License 2.0](LICENSE), as are the apps in this repository.

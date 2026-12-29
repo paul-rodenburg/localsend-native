@@ -83,11 +83,6 @@ class SettingsTabVmMapper extends ClassMapperBase<SettingsTabVm> {
     'autoStartLaunchHidden',
     _$autoStartLaunchHidden,
   );
-  static bool _$showInContextMenu(SettingsTabVm v) => v.showInContextMenu;
-  static const Field<SettingsTabVm, bool> _f$showInContextMenu = Field(
-    'showInContextMenu',
-    _$showInContextMenu,
-  );
   static bool _$softwareRendering(SettingsTabVm v) => v.softwareRendering;
   static const Field<SettingsTabVm, bool> _f$softwareRendering = Field(
     'softwareRendering',
@@ -136,16 +131,6 @@ class SettingsTabVmMapper extends ClassMapperBase<SettingsTabVm> {
         'onToggleAutoStartLaunchHidden',
         _$onToggleAutoStartLaunchHidden,
         arg: _arg$onToggleAutoStartLaunchHidden,
-      );
-  static Function _$onToggleShowInContextMenu(SettingsTabVm v) =>
-      (v as dynamic).onToggleShowInContextMenu as Function;
-  static dynamic _arg$onToggleShowInContextMenu(f) =>
-      f<void Function(BuildContext)>();
-  static const Field<SettingsTabVm, Function> _f$onToggleShowInContextMenu =
-      Field(
-        'onToggleShowInContextMenu',
-        _$onToggleShowInContextMenu,
-        arg: _arg$onToggleShowInContextMenu,
       );
   static Function _$onToggleSoftwareRendering(SettingsTabVm v) =>
       (v as dynamic).onToggleSoftwareRendering as Function;
@@ -210,14 +195,12 @@ class SettingsTabVmMapper extends ClassMapperBase<SettingsTabVm> {
     #colorModes: _f$colorModes,
     #autoStart: _f$autoStart,
     #autoStartLaunchHidden: _f$autoStartLaunchHidden,
-    #showInContextMenu: _f$showInContextMenu,
     #softwareRendering: _f$softwareRendering,
     #onChangeTheme: _f$onChangeTheme,
     #onChangeColorMode: _f$onChangeColorMode,
     #onTapLanguage: _f$onTapLanguage,
     #onToggleAutoStart: _f$onToggleAutoStart,
     #onToggleAutoStartLaunchHidden: _f$onToggleAutoStartLaunchHidden,
-    #onToggleShowInContextMenu: _f$onToggleShowInContextMenu,
     #onToggleSoftwareRendering: _f$onToggleSoftwareRendering,
     #onTapRestartServer: _f$onTapRestartServer,
     #onTapStartServer: _f$onTapStartServer,
@@ -240,14 +223,12 @@ class SettingsTabVmMapper extends ClassMapperBase<SettingsTabVm> {
       colorModes: data.dec(_f$colorModes),
       autoStart: data.dec(_f$autoStart),
       autoStartLaunchHidden: data.dec(_f$autoStartLaunchHidden),
-      showInContextMenu: data.dec(_f$showInContextMenu),
       softwareRendering: data.dec(_f$softwareRendering),
       onChangeTheme: data.dec(_f$onChangeTheme),
       onChangeColorMode: data.dec(_f$onChangeColorMode),
       onTapLanguage: data.dec(_f$onTapLanguage),
       onToggleAutoStart: data.dec(_f$onToggleAutoStart),
       onToggleAutoStartLaunchHidden: data.dec(_f$onToggleAutoStartLaunchHidden),
-      onToggleShowInContextMenu: data.dec(_f$onToggleShowInContextMenu),
       onToggleSoftwareRendering: data.dec(_f$onToggleSoftwareRendering),
       onTapRestartServer: data.dec(_f$onTapRestartServer),
       onTapStartServer: data.dec(_f$onTapStartServer),
@@ -335,14 +316,12 @@ abstract class SettingsTabVmCopyWith<$R, $In extends SettingsTabVm, $Out>
     List<ColorMode>? colorModes,
     bool? autoStart,
     bool? autoStartLaunchHidden,
-    bool? showInContextMenu,
     bool? softwareRendering,
     void Function(BuildContext, ThemeMode)? onChangeTheme,
     void Function(BuildContext, ColorMode)? onChangeColorMode,
     void Function(BuildContext)? onTapLanguage,
     void Function(BuildContext)? onToggleAutoStart,
     void Function(BuildContext)? onToggleAutoStartLaunchHidden,
-    void Function(BuildContext)? onToggleShowInContextMenu,
     void Function(BuildContext)? onToggleSoftwareRendering,
     void Function(BuildContext)? onTapRestartServer,
     void Function(BuildContext)? onTapStartServer,
@@ -387,14 +366,12 @@ class _SettingsTabVmCopyWithImpl<$R, $Out>
     List<ColorMode>? colorModes,
     bool? autoStart,
     bool? autoStartLaunchHidden,
-    bool? showInContextMenu,
     bool? softwareRendering,
     void Function(BuildContext, ThemeMode)? onChangeTheme,
     void Function(BuildContext, ColorMode)? onChangeColorMode,
     void Function(BuildContext)? onTapLanguage,
     void Function(BuildContext)? onToggleAutoStart,
     void Function(BuildContext)? onToggleAutoStartLaunchHidden,
-    void Function(BuildContext)? onToggleShowInContextMenu,
     void Function(BuildContext)? onToggleSoftwareRendering,
     void Function(BuildContext)? onTapRestartServer,
     void Function(BuildContext)? onTapStartServer,
@@ -417,7 +394,6 @@ class _SettingsTabVmCopyWithImpl<$R, $Out>
       if (autoStart != null) #autoStart: autoStart,
       if (autoStartLaunchHidden != null)
         #autoStartLaunchHidden: autoStartLaunchHidden,
-      if (showInContextMenu != null) #showInContextMenu: showInContextMenu,
       if (softwareRendering != null) #softwareRendering: softwareRendering,
       if (onChangeTheme != null) #onChangeTheme: onChangeTheme,
       if (onChangeColorMode != null) #onChangeColorMode: onChangeColorMode,
@@ -425,8 +401,6 @@ class _SettingsTabVmCopyWithImpl<$R, $Out>
       if (onToggleAutoStart != null) #onToggleAutoStart: onToggleAutoStart,
       if (onToggleAutoStartLaunchHidden != null)
         #onToggleAutoStartLaunchHidden: onToggleAutoStartLaunchHidden,
-      if (onToggleShowInContextMenu != null)
-        #onToggleShowInContextMenu: onToggleShowInContextMenu,
       if (onToggleSoftwareRendering != null)
         #onToggleSoftwareRendering: onToggleSoftwareRendering,
       if (onTapRestartServer != null) #onTapRestartServer: onTapRestartServer,
@@ -461,10 +435,6 @@ class _SettingsTabVmCopyWithImpl<$R, $Out>
       #autoStartLaunchHidden,
       or: $value.autoStartLaunchHidden,
     ),
-    showInContextMenu: data.get(
-      #showInContextMenu,
-      or: $value.showInContextMenu,
-    ),
     softwareRendering: data.get(
       #softwareRendering,
       or: $value.softwareRendering,
@@ -482,10 +452,6 @@ class _SettingsTabVmCopyWithImpl<$R, $Out>
     onToggleAutoStartLaunchHidden: data.get(
       #onToggleAutoStartLaunchHidden,
       or: $value.onToggleAutoStartLaunchHidden,
-    ),
-    onToggleShowInContextMenu: data.get(
-      #onToggleShowInContextMenu,
-      or: $value.onToggleShowInContextMenu,
     ),
     onToggleSoftwareRendering: data.get(
       #onToggleSoftwareRendering,

@@ -7,14 +7,18 @@
 #ifndef PayloadDir
   #define PayloadDir "D:\inno"
 #endif
+; x64 or ARM64
+#ifndef Platform
+  #define Platform "x64"
+#endif
 #ifndef ResultDir
   #define ResultDir "D:\inno-result"
 #endif
 
 #define MyAppName "LocalSend"
-#define MyAppVersion "1.19.2"
-#define MyAppPublisher "Tien Nam Do"
-#define MyAppURL "https://localsend.org"
+#define MyAppVersion "1.0.0"
+#define MyAppPublisher "Paul Rodenburg"
+#define MyAppURL "https://github.com/paul-rodenburg/localsend-native"
 #define MyAppExeName "localsend_app.exe"
 #define MyAppMsixHelper "localsend_msix_helper.msix"
 
@@ -26,6 +30,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ;AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+VersionInfoCompany={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
@@ -47,8 +52,14 @@ WizardStyle=modern
 #ifndef SkipSignTool
 SignTool=MySignTool
 #endif
+; ARM64 can also run the installer for x64, with emulation.
+#if Platform == "ARM64"
+ArchitecturesInstallIn64BitMode=arm64
+ArchitecturesAllowed=arm64
+#else
 ArchitecturesInstallIn64BitMode=x64compatible
 ArchitecturesAllowed=x64compatible
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -83,17 +94,22 @@ Name: "chinesesimplified"; MessagesFile: "..\build\windows\inno\ChineseSimplifie
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+; Files of the Flutter app, which the versions up to 1.19.2 consist of
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\data"
+Type: files; Name: "{app}\*_plugin.dll"
+Type: files; Name: "{app}\dartjni.dll"
+Type: files; Name: "{app}\flutter_windows.dll"
+Type: files; Name: "{app}\rust_lib_localsend_app.dll"
+
 [Files]
-Source: "{#PayloadDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#PayloadDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#PayloadDir}\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The images and resources.pri are also the share icons, which Windows reads from the app's install folder.
+Source: "{#PayloadDir}\*"; Excludes: "logo.ico,settings.json,{#MyAppExeName}.manifest,{#MyAppMsixHelper}"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PayloadDir}\Assets\logo.ico"; DestDir: "{app}\Assets"; Flags: ignoreversion
 ; Unsigned builds pass /DSkipMsixHelper: Add-AppxPackage rejects unsigned packages, so ship without the MSIX helper (like the portable zip)
 #ifndef SkipMsixHelper
 Source: "{#PayloadDir}\{#MyAppExeName}.manifest"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\{#MyAppMsixHelper}"; DestDir: "{app}"; Flags: ignoreversion
-; Windows reads the share icons from the app's install folder. Copy their images and resource index (resources.pri) there.
-Source: "..\build\msix\content\Images\*"; DestDir: "{app}\Images"; Flags: ignoreversion
-Source: "..\build\msix\content\resources.pri"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
@@ -111,7 +127,7 @@ Filename: "powershell.exe"; Parameters: "-ExecutionPolicy Bypass -Command Add-Ap
 ; [UninstallRun] runs before any file is removed. LocalSend may still be running (e.g. hidden in the tray after autostart),
 ; which would keep its exe and DLLs in use. Terminate the instances started from this installation, also those of other users.
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe = Join-Path $PWD.Path '{#MyAppExeName}'; Get-Process localsend_app -ErrorAction SilentlyContinue | Where-Object Path -eq $exe | ForEach-Object {{ $_.Kill(); $_.WaitForExit(10000) }"""; WorkingDir: {app}; Flags: runhidden waituntilterminated; RunOnceId: "CloseApp"
-; The app itself, not this installer, creates the "Send to" shortcut on its first start (context_menu_helper.dart). Remove it if it
+; The app itself, not this installer, creates the "Send to" shortcut on its first start (ShellIntegration.cs). Remove it if it
 ; starts this installation. This runs in 64-bit PowerShell because a 32-bit process, like the uninstaller, reads a shortcut
 ; into C:\Program Files as C:\Program Files (x86).
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe = Join-Path $PWD.Path '{#MyAppExeName}'; $lnk = Join-Path ([Environment]::GetFolderPath('SendTo')) '{#MyAppName}.lnk'; if ((Test-Path -LiteralPath $lnk) -and (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath -eq $exe) {{ Remove-Item -LiteralPath $lnk }"""; WorkingDir: {app}; Flags: runhidden waituntilterminated; RunOnceId: "RemoveSendToShortcut"
@@ -146,7 +162,7 @@ begin
   end;
 end;
 
-// The app itself, not this installer, adds the autostart value (autostart_helper.dart). Remove it if it starts this
+// The app itself, not this installer, adds the autostart value (ShellIntegration.cs). Remove it if it starts this
 // installation, so that it doesn't start a missing exe at every sign-in. It belongs to the user running the uninstaller.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
@@ -154,4 +170,6 @@ var
 begin
   if (CurUninstallStep = usPostUninstall) and RegQueryStringValue(HKCU, RunKey, RunValue, Value) and IsAppExe(CommandExe(Value)) then
     RegDeleteValue(HKCU, RunKey, RunValue);
+  if (CurUninstallStep = usPostUninstall) and RegQueryStringValue(HKCU, 'Software\Classes\localsend-native\shell\open\command', '', Value) and IsAppExe(CommandExe(Value)) then
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\localsend-native');
 end;

@@ -178,6 +178,10 @@ pub fn kind(mime: &str, name: &str) -> Option<FileKind> {
 
 /// A sender chosen name as the name of one folder.
 pub fn folder_name(name: &str) -> String {
+    // Windows sanitizes dot-only names to "_", before the common fallback below.
+    if name.trim_matches('.').is_empty() {
+        return "untitled".to_string();
+    }
     let name = filename::sanitize(&name.replace(['/', '\\'], "-"), filename::Rules::current());
     if name.trim_matches('.').is_empty() {
         "untitled".to_string()

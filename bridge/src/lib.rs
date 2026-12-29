@@ -72,7 +72,11 @@ pub unsafe extern "C" fn localsend_send(command: *const c_char) -> bool {
 )]
 enum Call {
     /// All texts of a language, by their English text.
-    Translations { language: String },
+    Translations {
+        language: String,
+        #[serde(default)]
+        platform: String,
+    },
     /// The languages, with how much of each is translated.
     Languages,
     /// The versions in `versions.md` with the notes for one platform.
@@ -92,8 +96,8 @@ pub unsafe extern "C" fn localsend_ask(question: *const c_char) -> *mut c_char {
     // SAFETY: guaranteed by the caller.
     let json = unsafe { CStr::from_ptr(question) };
     let answer = match serde_json::from_slice(json.to_bytes()) {
-        Ok(Call::Translations { language }) => {
-            serde_json::to_string(&texts::translations(&language))
+        Ok(Call::Translations { language, platform }) => {
+            serde_json::to_string(&texts::translations(&language, &platform))
         }
         Ok(Call::Languages) => serde_json::to_string(&texts::languages()),
         Ok(Call::ReleaseNotes { markdown, platform }) => {

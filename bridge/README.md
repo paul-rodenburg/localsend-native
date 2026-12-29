@@ -19,40 +19,7 @@ There are four C functions, declared in [include/localsend.h](include/localsend.
 [src/protocol.rs](src/protocol.rs) explains every command and event, and [messages.json](messages.json) has an example of each.
 The bridge keeps the state. An app shows the last `devices`, `history`, `settings` and other events, and sends a command to change something.
 
-In C#:
-
-```csharp
-static partial class Bridge
-{
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    delegate void Callback(IntPtr json);
-
-    [LibraryImport("localsend_bridge"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static partial bool localsend_start(Callback callback);
-
-    [LibraryImport("localsend_bridge", StringMarshalling = StringMarshalling.Utf8), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static partial bool localsend_send(string command);
-
-    // The garbage collector must not remove the callback, so it is kept in a field.
-    private static readonly Callback callback = json =>
-    {
-        var text = Marshal.PtrToStringUTF8(json)!; // Only valid during this call.
-        App.DispatcherQueue.TryEnqueue(() => App.Handle(JsonNode.Parse(text)!));
-    };
-
-    public static void Start(object platform)
-    {
-        localsend_start(callback);
-        Send(new { command = "start", platform });
-    }
-
-    public static void Send(object command) => localsend_send(JsonSerializer.Serialize(command));
-}
-```
-
-This example has not been compiled, because the Windows app is not in this repository yet.
+The [Windows binding](../windows/LocalSend.Core/Native.cs) keeps the callback alive and copies the JSON while the pointer is valid. [BridgeEvents.cs](../windows/LocalSend/BridgeEvents.cs) dispatches it to the UI thread, where [LocalSendApp.cs](../windows/LocalSend.Core/LocalSendApp.cs) updates the snapshots.
 
 ## Build
 
@@ -66,10 +33,11 @@ The result is in `target/release`: `localsend_bridge.dll` for Windows, and a sta
 
 ```bash
 cargo test -p localsend-bridge
+dotnet test windows/LocalSend.Tests -p:Platform=x64
 macos/Tests/messages.sh    # checks that the macOS app understands every message
 ```
 
-After a change to the protocol, update the examples with `UPDATE_MESSAGES=1 cargo test -p localsend-bridge --test messages`. The Windows app can check itself against `messages.json` in the same way.
+After a change to the protocol, update the examples with `UPDATE_MESSAGES=1 cargo test -p localsend-bridge --test messages`. Both clients test against this file.
 
 To try an app with only one computer, start another device next to it. With `original` at the end it behaves like the original LocalSend app:
 
@@ -89,6 +57,8 @@ The setting `compatibility` turns all of these off.
 - **Add a text:** use it in the app, then add it to `en.json`. `macos/build.sh` prints the command when a text is missing. The Windows app can pass a JSON list of its texts to the same command: `localsend-tools texts --update texts.json`.
 - **Translate:** edit the file of the language. The unit tests check that the values match.
 - **Start from the original app:** `localsend-tools reuse` copies texts that the Flutter app has already translated.
+
+`localsend-tools parity` lists the texts and messages that only one of the apps uses. [FEATURES.md](FEATURES.md) explains how to bring a feature to the other app.
 
 An app offers a language once 90% of it is translated, so that nobody gets a half-English app. That is the case for English, Dutch, German, French and Spanish. The others only have the texts of the original app so far, about 10%.
 

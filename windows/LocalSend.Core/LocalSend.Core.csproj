@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LocalSend</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CargoTarget Condition="'$(Platform)' == 'ARM64'">aarch64-pc-windows-msvc</CargoTarget>
+    <CargoTarget Condition="'$(Platform)' != 'ARM64'">x86_64-pc-windows-msvc</CargoTarget>
+    <CargoProfile Condition="'$(Configuration)' == 'Release'">release</CargoProfile>
+    <CargoProfile Condition="'$(Configuration)' != 'Release'">dev</CargoProfile>
+    <CargoOutput Condition="'$(Configuration)' == 'Release'">release</CargoOutput>
+    <CargoOutput Condition="'$(Configuration)' != 'Release'">debug</CargoOutput>
+    <NativeLibrary>$(RepoRoot)target\$(CargoTarget)\$(CargoOutput)\localsend_bridge.dll</NativeLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(RepoRoot)versions.md" LogicalName="versions.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Keep in sync with vpk in .config/dotnet-tools.json. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LocalSend.Tests" />
+  </ItemGroup>
+  <!-- The cryptography for ARM64 is assembled with clang. An installed LLVM or the one of Visual Studio does not have to be in the PATH. -->
+  <Target Name="FindClang" Condition="'$(Platform)' == 'ARM64'">
+    <ItemGroup>
+      <Clang Include="$(ProgramW6432)\LLVM\bin\clang.exe" Condition="Exists('$(ProgramW6432)\LLVM\bin\clang.exe')" />
+      <Clang Include="$(ProgramW6432)\Microsoft Visual Studio\*\*\VC\Tools\Llvm\bin\clang.exe" />
+      <Clang Include="$(MSBuildProgramFiles32)\Microsoft Visual Studio\*\*\VC\Tools\Llvm\bin\clang.exe" />
+    </ItemGroup>
+    <PropertyGroup>
+      <ClangFolders>@(Clang->'%(RootDir)%(Directory)')</ClangFolders>
+      <!-- A path in the PATH itself comes first. -->
+      <SetPath>set "PATH=%25PATH%25%3B$(ClangFolders)" &amp;&amp; </SetPath>
+    </PropertyGroup>
+    <Exec Command="$(SetPath)where /q clang" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="ClangMissing" />
+    </Exec>
+    <Error Condition="'$(ClangMissing)' != '0'" Text="Building for ARM64 needs clang. Install LLVM (winget install LLVM.LLVM) or the Clang component of Visual Studio." />
+  </Target>
+  <!-- Cargo decides itself whether anything has to be rebuilt. The C runtime is linked statically, since not every PC has it. -->
+  <Target Name="BuildNativeLibrary" BeforeTargets="AssignTargetPaths" DependsOnTargets="FindClang">
+    <Exec Command="$(SetPath)cargo build --locked -p localsend-bridge --profile $(CargoProfile) --target $(CargoTarget) --config &quot;target.$(CargoTarget).rustflags=['-C','target-feature=+crt-static']&quot;" WorkingDirectory="$(RepoRoot)" />
+    <ItemGroup>
+      <None Include="$(NativeLibrary)" Link="localsend_bridge.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

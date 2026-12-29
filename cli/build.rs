@@ -1,5 +1,5 @@
 fn main() {
-    // VERSIONINFO metadata for the Windows exe, mirroring app/windows/runner/Runner.rc.
+    // VERSIONINFO metadata for the Windows exe, mirroring windows/LocalSend/LocalSend.csproj.
     // Code signing expects ProductName/ProductVersion on all signed binaries.
     if std::env::var_os("CARGO_CFG_WINDOWS").is_some() {
         let mut res = winresource::WindowsResource::new();

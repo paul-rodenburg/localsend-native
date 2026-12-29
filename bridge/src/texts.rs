@@ -90,10 +90,24 @@ pub fn languages() -> Vec<Language> {
 }
 
 /// All texts of one language. Missing ones are in English.
-pub fn translations(language: &str) -> Table {
+///
+/// Both apps use the same keys, so a text for Windows can be about "this Mac".
+pub fn translations(language: &str, platform: &str) -> Table {
     let mut all = tables().get("en").cloned().unwrap_or_default();
     if let Some(table) = complete(language) {
         all.extend(table.iter().map(|(key, text)| (key.clone(), text.clone())));
+    }
+    if platform == "Windows" {
+        let name = match language.split(['-', '_']).next() {
+            Some("nl") => "pc",
+            _ => "PC",
+        };
+        for (key, text) in &mut all {
+            // Some texts are about both systems.
+            if !["PC", "Windows", "macOS"].iter().any(|it| key.contains(it)) {
+                *text = text.replace("Mac", name);
+            }
+        }
     }
     all
 }
@@ -237,6 +251,17 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn windows_texts_are_about_a_pc() {
+        let text = |language, platform, key: &str| translations(language, platform)[key].clone();
+        let key = "Who can find this Mac";
+        assert_eq!(text("en", "macOS", key), key);
+        assert_eq!(text("en", "Windows", key), "Who can find this PC");
+        assert_eq!(text("nl", "Windows", key), "Wie deze pc kan vinden");
+        let both = "Scan a code on another Mac or PC with this version of LocalSend.";
+        assert_eq!(text("en", "Windows", both), both);
     }
 
     #[test]
