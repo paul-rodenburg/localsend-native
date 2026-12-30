@@ -1,5 +1,11 @@
 # LocalSend Native
 
+## 1.0.1
+
+### Windows
+
+- The settings respond to the mouse again after you turn off animations.
+
 ## 1.0
 
 - Works with the LocalSend apps on your other devices. (Turn on compatibility mode for this)

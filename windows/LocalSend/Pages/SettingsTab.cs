@@ -172,6 +172,8 @@ public sealed partial class SettingsTab : AppPage
             else
             {
                 element.Visibility = index == pages.Count - 1 ? Visibility.Visible : Visibility.Collapsed;
+                // A page that slid away ignores the mouse, and does not always slide back.
+                element.IsHitTestVisible = true;
             }
         }
     }
@@ -203,7 +205,6 @@ public sealed partial class SettingsTab : AppPage
         to.RenderTransform = new TranslateTransform();
         from.Visibility = Visibility.Visible;
         from.IsHitTestVisible = false;
-        to.IsHitTestVisible = true;
         Animate(from.RenderTransform, "X", new SplineDoubleKeyFrame { KeyTime = leave, Value = -distance, KeySpline = Curve(0.7, 0, 1, 0.5) });
         Animate(from, "Opacity", new DiscreteDoubleKeyFrame { KeyTime = leave, Value = 0 });
         Animate(to.RenderTransform, "X",
